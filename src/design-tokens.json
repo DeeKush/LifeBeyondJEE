@@ -1,0 +1,24 @@
+{
+  "brand": "LifeBeyondJEE",
+  "colors": {
+    "primary": "#2356D8",
+    "primaryHover": "#1D46B5",
+    "blueTint": "#EAF0FF",
+    "ssb": "#146B52",
+    "greenTint": "#EAF5EE",
+    "ink": "#14243A",
+    "muted": "#526175",
+    "canvas": "#FAFAF7",
+    "surface": "#FFFFFF",
+    "border": "#DCE2EA",
+    "warning": "#8B5A11"
+  },
+  "font": {
+    "headings": "Manrope",
+    "body": "Inter"
+  },
+  "spacingBasePx": 8,
+  "radiusPx": 12,
+  "maxContentWidthPx": 1120,
+  "articleMaxWidthPx": 720
+}

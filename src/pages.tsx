@@ -1,0 +1,678 @@
+import {
+  ArrowRight,
+  ArrowUpRight,
+  GraduationCap,
+  Layers,
+  BriefcaseBusiness,
+  BookOpen,
+  NotebookPen,
+  ListChecks,
+  MessagesSquare,
+  School,
+  Calculator,
+  IndianRupee,
+  Copy,
+  ExternalLink,
+} from "lucide-react";
+import {
+  offers,
+  sst,
+  ssb,
+  delta,
+  state,
+  money,
+  asOf,
+  admission,
+  pattern,
+  registration,
+  review,
+  faq,
+  type Offer,
+  pdf,
+} from "./model";
+import { articles } from "./articles";
+import type { ReactNode } from "react";
+export type Page = {
+  path: string;
+  title: string;
+  description: string;
+  body: ReactNode;
+  hidden?: boolean;
+  article?: boolean;
+  offer?: Offer;
+};
+const icons = [GraduationCap, Layers, BriefcaseBusiness],
+  bookIcons = [BookOpen, NotebookPen, ListChecks, School, MessagesSquare];
+export const date = <time dateTime={asOf}>19 Dec 2026</time>;
+function Guides({ home = false }) {
+  return (
+    <div className="grid two" id="library">
+      {articles
+        .slice(0, home ? 2 : undefined)
+        .map(({ path, title, category }, i) => {
+          const Icon = bookIcons[i];
+          return (
+            <a
+              key={path}
+              data-category={category}
+              href={path}
+              className="card guide"
+            >
+              <span className="icon">
+                <Icon />
+              </span>
+              <span>
+                <strong>{title}</strong>
+                <small>
+                  {category} · {date}
+                </small>
+              </span>
+              <ArrowRight />
+            </a>
+          );
+        })}
+    </div>
+  );
+}
+function Home() {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>
+            Explore your options <span>beyond JEE.</span>
+          </h1>
+          <p>
+            Student-led admission guides, exam prep resources and referral codes
+            for your next step after Class 12.
+          </p>
+          <div className="actions">
+            <a className="button" href="#referrals">
+              Explore referral codes <ArrowRight />
+            </a>
+            <a className="button outline" href="/guides">
+              Read guides
+            </a>
+          </div>
+        </div>
+        <img
+          src="/study.webp"
+          srcSet="/study-small.webp 540w, /study.webp 1080w"
+          sizes="(max-width: 740px) 90vw, 538px"
+          width="1080"
+          height="720"
+          fetchPriority="high"
+          alt="Study plan with a checklist to explore options, check fees and apply"
+        />
+      </section>
+      <section id="referrals">
+        <h2>Referral codes</h2>
+        <div className="grid">
+          {offers.map((o, i) => {
+            const Icon = icons[i];
+            return (
+              <a className={"card " + o.accent} key={o.id} href={"/" + o.slug}>
+                <span className="icon">
+                  <Icon />
+                </span>
+                <span>
+                  <strong>{o.title}</strong>
+                  <small>{o.summary}</small>
+                  <b>
+                    {state(o) === "active"
+                      ? "View code"
+                      : o === ssb
+                        ? "Code pending"
+                        : "Check availability"}
+                  </b>
+                </span>
+                <ArrowRight />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+      <section>
+        <div className="row">
+          <h2>Latest guides</h2>
+          <a href="/guides">
+            All guides <ArrowRight />
+          </a>
+        </div>
+        <Guides home />
+      </section>
+      <section className="note">
+        <h2>From a student at SST</h2>
+        <p>
+          LifeBeyondJEE began with questions about applying to Scaler School of
+          Technology. Our student notes cover the things a form can’t tell you,
+          like what daily life on campus feels like.
+        </p>
+        <a href="/about">
+          About LifeBeyondJEE <ArrowRight />
+        </a>
+      </section>
+    </>
+  );
+}
+function OfferPage({ o }: { o: Offer }) {
+  const status = state(o),
+    active = status === "active",
+    business = o === ssb,
+    prep = o === delta;
+  return (
+    <div className={"split " + o.accent}>
+      <article>
+        <h1>
+          {o.title} referral code{o === sst ? " 2027" : ""}
+        </h1>
+        <div className="note">
+          <strong>{o.provider}</strong>
+          {active ? (
+            <>
+              <p>{o.conditions}</p>
+              <div className="actions">
+                <code tabIndex={0}>{o.code}</code>
+                <button id="copy">
+                  <Copy /> Copy code
+                </button>
+              </div>
+              <div role="status" id="feedback" />
+              <ol>
+                {o.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p>
+              {business
+                ? "No undergraduate referral code has been confirmed."
+                : status === "pending"
+                  ? "Referral verification is pending. " +
+                    (prep
+                      ? "We haven’t confirmed the final price at checkout."
+                      : "We haven’t confirmed a direct referral link for this intake.")
+                  : "This offer is " + status + "."}
+            </p>
+          )}
+          <small>Updated {date}</small>
+        </div>
+        <a
+          className="button"
+          href={active ? o.referralUrl! : o.officialInfoUrl}
+          rel={active ? "sponsored noopener" : undefined}
+        >
+          {active
+            ? "Continue to provider"
+            : business
+              ? "Open Scaler UG dashboard"
+              : prep
+                ? "View Delta courses"
+                : "Visit Scaler admissions"}{" "}
+          <ArrowUpRight />
+        </a>
+        <p className="fine">
+          We may earn a referral commission. The provider decides eligibility
+          and final price.{" "}
+          <a href="/referral-disclosure">Referral disclosure</a>
+        </p>
+        {business ? (
+          <>
+            <h2>Checking an undergraduate application</h2>
+            <p>
+              The dashboard may ask you to sign in. Confirm that the application
+              names your undergraduate programme before entering details. Fees
+              and offers for postgraduate courses do not apply here.
+            </p>
+          </>
+        ) : prep ? (
+          <>
+            <h2>Compare Delta course fees</h2>
+            <p>
+              These are examples from a provider dashboard recorded as of {date}
+              . They show how a {money(o.discount!)} reduction would work,
+              without confirming availability today.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Base fee</th>
+                  <th>Example total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {o.courses!.map((c) => (
+                  <tr key={c.name}>
+                    <th>{c.name}</th>
+                    <td>{money(c.standardPrice)}</td>
+                    <td>{money(c.discountedPrice)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <h2>Is paid preparation worth it?</h2>
+            <p>
+              Try one timed mock and list the questions you couldn’t finish. If
+              you can correct them with the official solutions, keep practising
+              independently. If the same gaps recur, ask Delta for a sample
+              lesson and check which tier covers your weak topics, support hours
+              and access period.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>What does NSET cost?</h2>
+            <p>
+              <a href={sst.officialFaqUrl}>Scaler’s fee FAQ</a> lists{" "}
+              {money(o.standardFee!)} and describes a {o.discount}% reduction
+              for eligible Scaler learner referrals. That would leave{" "}
+              {money(o.illustrativePayable!)} to pay. This example does not
+              confirm that a particular code will work.
+            </p>
+          </>
+        )}
+        <h2>Common questions</h2>
+        <details>
+          <summary>What if the total looks wrong?</summary>
+          <p>
+            Check the programme, intake and fee breakdown. If a referral field
+            appears, check the spelling and look for a revised total. Pause
+            before payment and ask the provider to confirm any difference.
+          </p>
+        </details>
+        <details>
+          <summary>
+            {prep
+              ? "Does opening a link apply a code?"
+              : "Can a referral help with selection?"}
+          </summary>
+          <p>
+            {prep
+              ? "Opening the course page alone doesn’t confirm a discount. Check the order summary before you enrol."
+              : "Treat a referral as a possible fee change only. It carries no promise of admission, scholarship or placement."}
+          </p>
+        </details>
+      </article>
+      <aside>
+        <h2>Before you pay</h2>
+        <ol>
+          <li>
+            Confirm your{" "}
+            {prep ? "course and access dates" : "programme and intake"} on the
+            provider’s site.
+          </li>
+          <li>Check the fee and refund terms.</li>
+          <li>Save the final receipt and application details privately.</li>
+        </ol>
+        <a href="/tools/fee-savings-calculator">
+          Calculate fee savings <ArrowRight />
+        </a>
+        {!business && (
+          <a href={prep ? pattern : admission}>
+            {prep ? "NSET syllabus and practice" : "NSET admission guide"}{" "}
+            <ArrowRight />
+          </a>
+        )}
+        <a href="/contact">Report a correction</a>
+      </aside>
+    </div>
+  );
+}
+const tools = [
+  {
+    path: "/tools/percentage-calculator",
+    title: "Marks percentage calculator",
+    description: "Convert marks obtained into a percentage of total marks.",
+    Icon: Calculator,
+  },
+  {
+    path: "/tools/fee-savings-calculator",
+    title: "Fee savings calculator",
+    description:
+      "Compare a fixed or percentage discount with the original fee.",
+    Icon: IndianRupee,
+  },
+];
+function Tool({ fee }: { fee: boolean }) {
+  return (
+    <div className="split">
+      <form id="calculator" data-fee={fee} noValidate>
+        {fee && (
+          <label>
+            Discount type
+            <select id="type">
+              <option value="percent">Percentage (%)</option>
+              <option value="fixed">Fixed amount (₹)</option>
+            </select>
+          </label>
+        )}
+        <label>
+          {fee ? "Original fee (₹)" : "Marks obtained"}
+          <input
+            type="number"
+            required
+            min="0"
+            step="any"
+            inputMode="decimal"
+            id="a"
+          />
+        </label>
+        <label>
+          <span id="second">{fee ? "Discount (%)" : "Total marks"}</span>
+          <input
+            type="number"
+            required
+            min="0"
+            step="any"
+            inputMode="decimal"
+            id="b"
+          />
+        </label>
+        <div className="actions">
+          <button>Calculate {fee ? "savings" : "percentage"}</button>
+          <button className="outline" type="reset">
+            Reset
+          </button>
+        </div>
+        <output aria-live="polite" />
+        <small>Calculated on your device. Inputs aren’t saved or sent.</small>
+      </form>
+      <aside>
+        <h2>How it works</h2>
+        <p>
+          {fee
+            ? "Multiply the fee by the rate divided by 100, or subtract a fixed discount directly."
+            : "Divide the marks obtained by the total and multiply by 100. Results are rounded to two decimal places."}
+        </p>
+        <h3>Example</h3>
+        <p>
+          {fee
+            ? "50% of ₹1,000 saves ₹500. You pay ₹500. Check taxes and eligibility with the provider."
+            : "480 ÷ 600 × 100 = 80%. A percentile would compare your performance with other students."}
+        </p>
+      </aside>
+    </div>
+  );
+}
+const simple = (
+  path: string,
+  title: string,
+  description: string,
+  body: ReactNode,
+): Page => ({
+  path,
+  title,
+  description,
+  body: (
+    <article className="reading">
+      <h1>{title}</h1>
+      <p className="lead">{description}</p>
+      {body}
+    </article>
+  ),
+});
+export const pages: Page[] = [
+  {
+    path: "/",
+    title: "Explore your options beyond JEE",
+    description:
+      "Explore Scaler NSET admissions, Delta preparation, referral availability and free student calculators with an independent student guide.",
+    body: <Home />,
+  },
+  ...offers.map((o) => ({
+    path: "/" + o.slug,
+    title: o.title + " referral code" + (o === sst ? " 2027" : ""),
+    description:
+      "Check " +
+      o.summary +
+      " referral status, fee conditions and official next steps before you pay.",
+    offer: o,
+    hidden: o === ssb,
+    body: <OfferPage o={o} />,
+  })),
+  {
+    path: "/guides",
+    title: "Admission guides",
+    description:
+      "Explore NSET registration, exam preparation and student perspectives on SST.",
+    body: (
+      <>
+        <h1>Admission guides</h1>
+        <div className="actions filters">
+          <input
+            type="search"
+            aria-label="Search guides"
+            placeholder="Search guides"
+          />
+          <select aria-label="Filter guides">
+            <option>All topics</option>
+            {[...new Set(articles.map((a) => a.category))].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <Guides />
+        <p role="status" id="empty" hidden>
+          No matches. Clear your search or try another topic.
+        </p>
+      </>
+    ),
+  },
+  ...articles.map(({ title, path, description, sections }) => ({
+    title,
+    path,
+    description,
+    article: true,
+    body: (
+      <>
+        <h1>{title}</h1>
+        <p className="lead">{description}</p>
+        <p className="fine">By LifeBeyondJEE · Reviewed {date}</p>
+        <div className="split article">
+          <article>
+            {sections.map(([heading, content], i) => (
+              <section key={heading} id={"part-" + i}>
+                <h2>{heading}</h2>
+                {content}
+              </section>
+            ))}
+            <h2>Official sources</h2>
+            <div className="sources">
+              <a href={sst.officialInfoUrl}>
+                SST admissions <ExternalLink />
+              </a>
+              <a href={sst.officialFaqUrl}>
+                Scaler FAQs <ExternalLink />
+              </a>
+              {path === pattern && (
+                <a href={pdf}>
+                  2027 NSET guide (PDF) <ExternalLink />
+                </a>
+              )}
+            </div>
+            <p>
+              <a href="/contact">Suggest a correction</a>
+            </p>
+          </article>
+          <aside>
+            <h2>On this page</h2>
+            {sections.map(([heading], i) => (
+              <a key={heading} href={"#part-" + i}>
+                {heading}
+              </a>
+            ))}
+            <h3>Related reading</h3>
+            <a href={path === admission ? registration : admission}>
+              {path === admission
+                ? "Registration checklist"
+                : "Admission guide"}
+            </a>
+            <a href={"/" + sst.slug}>NSET referral details</a>
+          </aside>
+        </div>
+      </>
+    ),
+  })),
+  {
+    path: "/tools",
+    title: "Student tools",
+    description: "Free, private calculators for marks and application fees.",
+    body: (
+      <>
+        <h1>Student tools</h1>
+        <p className="lead">Check your marks or plan an application budget.</p>
+        {tools.map(({ path, title, description, Icon }) => (
+          <a key={path} className="card tool" href={path}>
+            <span className="icon">
+              <Icon />
+            </span>
+            <span>
+              <strong>{title}</strong>
+              <small>{description}</small>
+            </span>
+            <ArrowRight />
+          </a>
+        ))}
+      </>
+    ),
+  },
+  ...tools.map(({ path, title, description }, i) => ({
+    path,
+    title,
+    description,
+    body: (
+      <>
+        <h1>{title}</h1>
+        <p className="lead">{description}</p>
+        <Tool fee={!!i} />
+      </>
+    ),
+  })),
+  simple(
+    "/about",
+    "About LifeBeyondJEE",
+    "An independent student guide to the choices that come after Class 12.",
+    <>
+      <h2>Why we started</h2>
+      <p>
+        Our first guides grew out of an SST student’s experience in Bengaluru.
+        Questions about a registration fee often lead to bigger ones. How much
+        time will practice take? What is the hostel commute like? What costs
+        should a family plan for?
+      </p>
+      <p>
+        Read the <a href={review}>student review</a> for that perspective, or
+        start with the <a href={faq}>NSET FAQ</a>.
+      </p>
+      <h2>How we stay independent</h2>
+      <p>
+        We don’t represent Scaler or Delta. A qualifying referral may earn us a
+        commission. Our <a href="/editorial-policy">editorial policy</a>{" "}
+        explains how we check information.
+      </p>
+    </>,
+  ),
+  simple(
+    "/contact",
+    "Contact & corrections",
+    "Found an outdated date, price or link? Include the page address, the detail that changed and a public source.",
+    <>
+      <h2>Suggest a correction</h2>
+      <p>
+        Use the public project’s issue tracker if you have a GitHub account.
+        Leave out names, application numbers, marks, payment details and private
+        screenshots.
+      </p>
+      <a
+        className="button"
+        href="https://github.com/DeeKush/LifeBeyondJEE/issues/new"
+      >
+        Open GitHub Issues <ArrowUpRight />
+      </a>
+      <h2>Application support</h2>
+      <p>
+        For a payment or account issue, contact{" "}
+        <a href={sst.officialFaqUrl}>Scaler support</a> or{" "}
+        <a href={delta.officialInfoUrl}>Delta Education</a> directly. We can’t
+        access your application.
+      </p>
+    </>,
+  ),
+  simple(
+    "/privacy",
+    "Privacy",
+    "You can use these guides and calculators without creating an account.",
+    <>
+      <h2>What stays on your device</h2>
+      <p>
+        Calculator inputs and searches stay in your browser. Copying a code uses
+        your clipboard. We don’t process applications or payments.
+      </p>
+      <h2>Traffic measurement</h2>
+      <p>
+        The production site uses Google Analytics 4 to measure pages viewed,
+        link clicks, code copies and calculator completions. Google may use
+        cookies and device identifiers. We omit input values and query strings
+        from our events and skip analytics when Do Not Track is enabled. Hosting
+        logs may include IP addresses and request details.
+      </p>
+      <p>
+        External sites handle visits under their own policies. GitHub issues can
+        be public. <a href="/contact">Contact us</a> without sharing private
+        information.
+      </p>
+    </>,
+  ),
+  simple(
+    "/referral-disclosure",
+    "Referral disclosure",
+    "LifeBeyondJEE may earn a commission when a provider accepts a qualifying referral.",
+    <>
+      <p>
+        Copying a code or following a link doesn’t establish a completed
+        referral. Providers decide who qualifies, what you pay and whether a
+        benefit applies. Always check the final total before payment.
+      </p>
+      <p>
+        You can go straight to{" "}
+        <a href={sst.officialInfoUrl}>Scaler admissions</a> or{" "}
+        <a href={delta.officialInfoUrl}>Delta Education</a>. Reading our guides
+        and using our tools is free.
+      </p>
+    </>,
+  ),
+  simple(
+    "/editorial-policy",
+    "Editorial policy",
+    "We use current provider documents for admission rules and label student experience separately.",
+    <>
+      <h2>Sources and dates</h2>
+      <p>
+        We check intake-specific guides before general FAQs. Review dates
+        describe when we read the material. A dashboard example alone cannot
+        establish a live checkout benefit.
+      </p>
+      <h2>Corrections</h2>
+      <p>
+        <a href="/contact">Send a source and the affected page</a>. We compare
+        it with the provider’s current material, correct the page and update the
+        review date. We pause offers when eligibility or availability is
+        unclear.
+      </p>
+      <a href="/referral-disclosure">How referrals support this site</a>
+    </>,
+  ),
+  {
+    ...simple(
+      "/404",
+      "Page not found",
+      "That address doesn’t match a current page.",
+      <a className="button" href="/">
+        Return home
+      </a>,
+    ),
+    hidden: true,
+  },
+];

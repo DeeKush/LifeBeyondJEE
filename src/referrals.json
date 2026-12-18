@@ -1,0 +1,72 @@
+{
+  "asOf": "2026-12-19",
+  "currency": "INR",
+  "domain": "https://lifebeyondjee.in",
+  "brand": "LifeBeyondJEE",
+  "offers": [
+    {
+      "id": "sst-nset",
+      "provider": "Scaler School of Technology",
+      "program": "NSET",
+      "cycle": "2027",
+      "slug": "scaler-nset-referral-code",
+      "code": "DEEP6F37",
+      "codeEvidence": "owner-confirmed",
+      "status": "pending-link-recheck",
+      "officialInfoUrl": "https://www.scaler.com/school-of-technology/admission/",
+      "officialFaqUrl": "https://www.scaler.com/school-of-technology/faq/",
+      "referralUrl": null,
+      "standardFee": 1000,
+      "discountType": "percent",
+      "discount": 50,
+      "illustrativePayable": 500,
+      "conditions": "Eligible Scaler learner referrals only; verify cycle and checkout before publication.",
+      "accent": "blue"
+    },
+    {
+      "id": "delta",
+      "provider": "Delta Education",
+      "program": "NSET and new-age entrance exam preparation",
+      "slug": "delta-education-referral-code",
+      "code": "DEEP2894",
+      "referralUrl": "https://www.thedelta.co.in/r/DEEP2894",
+      "officialInfoUrl": "https://www.thedelta.co.in/",
+      "status": "owner-confirmed-checkout-pending",
+      "discountType": "fixed",
+      "discount": 500,
+      "conditions": "Owner-provided dashboard; rates and enrollment subject to change. Verify checkout.",
+      "courses": [
+        {
+          "name": "Elevate",
+          "standardPrice": 2999,
+          "discountedPrice": 2499
+        },
+        {
+          "name": "Achiever",
+          "standardPrice": 5999,
+          "discountedPrice": 5499
+        },
+        {
+          "name": "Elite",
+          "standardPrice": 7999,
+          "discountedPrice": 7499
+        }
+      ],
+      "accent": "blue"
+    },
+    {
+      "id": "ssb-ug",
+      "provider": "Scaler School of Business",
+      "program": "Undergraduate / SSAT (verify terminology)",
+      "slug": "ssb-ug-referral-code",
+      "code": null,
+      "referralUrl": null,
+      "officialInfoUrl": "https://www.scaler.com/school-of-business/programAdmission/bba/dashboard/",
+      "status": "pending",
+      "discountType": null,
+      "discount": null,
+      "conditions": "No active code, offer or unverified facts. Validate official UG information before indexing.",
+      "accent": "green"
+    }
+  ]
+}

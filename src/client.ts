@@ -1,0 +1,133 @@
+import { calculate } from "./math";
+const $ = <T extends HTMLElement = HTMLElement>(q: string) =>
+  document.querySelector<T>(q);
+const { path, offer, status, article, ga } = document.body.dataset;
+const analytics =
+  navigator.doNotTrack !== "1" && Reflect.get(window, "doNotTrack") !== "1";
+const queue: IArguments[] = [];
+function gtag(...args: unknown[]) {
+  // GA's queue requires the original arguments object.
+  // eslint-disable-next-line prefer-rest-params
+  if (args.length) queue.push(arguments);
+}
+Object.assign(window, { dataLayer: queue });
+function track(name: string, extra: Record<string, string> = {}) {
+  if (analytics)
+    gtag("event", name, {
+      page_path: path,
+      page_location: location.origin + path,
+      page_referrer: "",
+      ...(offer ? { offer_id: offer, status } : {}),
+      ...extra,
+    });
+}
+if (analytics && ga && location.hostname === "lifebeyondjee.in") {
+  const tag = document.createElement("script");
+  tag.async = true;
+  tag.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
+  gtag("js", new Date());
+  gtag("config", ga, {
+    send_page_view: false,
+    page_location: location.origin + path,
+    page_referrer: "",
+  });
+  document.head.append(tag);
+}
+track("page_view");
+if (offer) track("offer_view");
+if (article) track("guide_view", { slug: path! });
+document.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest("a");
+  if (!a) return;
+  if (a.hostname === "github.com" || a.protocol === "mailto:")
+    track("contact_click", { channel: a.hostname || "email" });
+  else if (a.origin !== location.origin)
+    track(
+      a.rel.includes("sponsored")
+        ? "referral_outbound_click"
+        : "official_source_click",
+      {
+        destination_host: a.hostname,
+        placement: a.closest("footer") ? "footer" : "content",
+      },
+    );
+});
+const menu = $("header button");
+function toggle(open: boolean) {
+  menu?.setAttribute("aria-expanded", String(open));
+  $("header nav")?.classList.toggle("open", open);
+}
+menu?.addEventListener("click", () =>
+  toggle(menu.getAttribute("aria-expanded") !== "true"),
+);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && menu?.getAttribute("aria-expanded") === "true") {
+    toggle(false);
+    menu.focus();
+  }
+});
+$("header nav")?.addEventListener("click", () => toggle(false));
+$("#copy")?.addEventListener("click", async () => {
+  const code = $("code")!,
+    message = $("#feedback")!;
+  try {
+    await navigator.clipboard.writeText(code.innerText);
+    message.innerText = "Code copied";
+    track("referral_copy");
+  } catch {
+    code.focus();
+    const r = document.createRange();
+    r.selectNodeContents(code);
+    const s = getSelection();
+    s?.removeAllRanges();
+    s?.addRange(r);
+    message.innerText = "Code selected. Use Copy or press Ctrl/Cmd+C.";
+  }
+});
+const search = $<HTMLInputElement>("[type=search]"),
+  filter = $<HTMLSelectElement>(".filters select");
+function match() {
+  let count = 0;
+  for (const item of document.querySelectorAll<HTMLElement>("#library a")) {
+    item.hidden = !(
+      item
+        .textContent!.toLowerCase()
+        .includes(search!.value.trim().toLowerCase()) &&
+      (filter!.value === "All topics" ||
+        filter!.value === item.dataset.category)
+    );
+    if (!item.hidden) count++;
+  }
+  $("#empty")!.hidden = count > 0;
+}
+search?.addEventListener("input", match);
+filter?.addEventListener("change", match);
+const form = $<HTMLFormElement>("form");
+if (form) {
+  const out = $("output")!,
+    kind = $<HTMLSelectElement>("form select");
+  form.oninput = () => {
+    out.innerText = "";
+    if (kind)
+      $("#second")!.innerText =
+        kind.value === "fixed" ? "Discount (₹)" : "Discount (%)";
+  };
+  form.onreset = () => {
+    out.innerText = "";
+    if (kind) $("#second")!.innerText = "Discount (%)";
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    try {
+      out.innerText = calculate(
+        form.dataset.fee === "true",
+        kind?.value === "fixed",
+        $<HTMLInputElement>("#a")!.valueAsNumber,
+        $<HTMLInputElement>("#b")!.valueAsNumber,
+      );
+      track("tool_complete", { tool_id: path! });
+    } catch (error) {
+      out.innerText = (error as Error).message;
+    }
+  };
+}

@@ -1,0 +1,158 @@
+import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { pages } from "../src/pages";
+import { mkdirSync } from "node:fs";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import config from "../vercel.json";
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--disable-gpu"],
+});
+const ctx = await browser.newContext({
+  baseURL: "http://127.0.0.1:48219",
+  reducedMotion: "reduce",
+});
+const page = await ctx.newPage();
+const issues: string[] = [];
+page.on("pageerror", (err) => issues.push(err.message));
+mkdirSync("qa", { recursive: true });
+try {
+  for (const r of config.redirects) {
+    const res = await ctx.request.get(r.source + "/?src=test", {
+      maxRedirects: 0,
+    });
+    assert.equal(res.status(), 308);
+    assert.equal(res.headers().location, r.destination + "?src=test");
+  }
+  assert.equal((await page.goto("/missing"))?.status(), 404);
+  for (const width of [1440, 390, 320, 375, 768, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    const thumbs = [];
+    for (const [i, p] of pages.entries()) {
+      const res = await page.goto(p.path === "/404" ? "/missing" : p.path);
+      assert.equal(res?.status(), p.path === "/404" ? 404 : 200);
+      await page.evaluate(() => document.fonts.ready);
+      if (
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        )
+      )
+        issues.push("overflow " + width + p.path);
+      if (width === 1440 || width === 390) {
+        const path =
+          "qa/" +
+          width +
+          "-" +
+          (p.path.slice(1).replaceAll("/", "-") || "home") +
+          ".png";
+        const png = await page
+          .screenshot({ path, fullPage: true })
+          .catch(() => page.screenshot({ path, fullPage: true }));
+        const input = await sharp(png)
+          .resize(290, 365, {
+            fit: "contain",
+            position: "top",
+            background: "white",
+          })
+          .png()
+          .toBuffer();
+        thumbs.push({
+          input,
+          left: (i % 4) * 300,
+          top: Math.floor(i / 4) * 370,
+        });
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+          .analyze();
+        for (const v of violations)
+          issues.push(width + p.path + " " + v.id + " " + v.nodes[0].target);
+      }
+      if (width === 768) {
+        await page.addStyleTag({ content: "body{zoom:2}" });
+        if (
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth,
+          )
+        )
+          issues.push("zoom " + p.path);
+      }
+    }
+    if (thumbs.length)
+      await sharp({
+        create: { width: 1200, height: 1850, channels: 3, background: "white" },
+      })
+        .composite(thumbs)
+        .png()
+        .toFile("qa/overview" + width + ".png");
+    console.log(width, pages.length, "routes", issues);
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").innerText(), "Skip to content");
+  await page.click("header button");
+  await page.click('header a[href="/guides"]');
+  await page.fill("input", "xyz");
+  assert.ok(await page.isVisible("#empty"));
+  await page.fill("input", "");
+  await page.selectOption("select", "Student life");
+  assert.equal(await page.locator("#library a:visible").count(), 1);
+  for (const fee of [true, false]) {
+    await page.goto(
+      "/tools/" +
+        (fee ? "fee-savings" : "percentage") +
+        "-calculator?private=hidden",
+    );
+    await page.fill("#a", fee ? "1000" : "480");
+    await page.fill("#b", fee ? "50" : "600");
+    await page.click("form button");
+    assert.match(await page.innerText("output"), fee ? /500 saved/ : /80.00%/);
+    const events = await page.evaluate(() =>
+      JSON.stringify(Reflect.get(window, "dataLayer")),
+    );
+    assert.equal(events.match(/tool_complete/g)?.length, 1);
+    assert.doesNotMatch(events, /hidden|480|1000/);
+    await page.click("[type=reset]");
+    assert.equal(await page.innerText("output"), "");
+  }
+  for (const fail of [false, true]) {
+    await page.route("**/fixture", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<body data-path="/fixture"><code tabindex="0">TEST</code><button id="copy">Copy</button><div id="feedback"></div><script src="/client.js"></script></body>',
+      }),
+    );
+    await page.goto("/fixture");
+    await page.addScriptTag({
+      content:
+        "Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{if(" +
+        fail +
+        "||s!=='TEST')throw Error()}}})",
+    });
+    await page.click("#copy");
+    assert.match(
+      await page.innerText("#feedback"),
+      fail ? /selected/ : /copied/,
+    );
+  }
+  await page.goto("/delta-education-referral-code");
+  assert.equal(await page.locator("#copy").count(), 0);
+  assert.equal(
+    await page.locator("main .button").getAttribute("href"),
+    "https://www.thedelta.co.in/",
+  );
+  await page.addScriptTag({
+    content: "document.addEventListener('click',e=>e.preventDefault())",
+  });
+  await page.click("main .button");
+  const events = await page.evaluate(() =>
+    JSON.stringify(Reflect.get(window, "dataLayer")),
+  );
+  for (const name of ["offer_view", "official_source_click"])
+    assert.equal(events.split(name).length, 2);
+  console.log("Interactions passed");
+  assert.deepEqual(issues, []);
+} finally {
+  await browser.close();
+}

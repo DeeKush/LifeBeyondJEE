@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  calculate,
+  delta,
+  sst,
+  ssb,
+  offers,
+  state,
+  asOf,
+  domain,
+} from "../src/model";
+import { pages } from "../src/pages";
+test("referral gates and expiry", () => {
+  assert.ok(delta.courses);
+  assert.equal(sst.code, "DEEP6F37");
+  assert.equal(delta.code, "DEEP2894");
+  assert.equal(ssb.code, null);
+  for (const o of offers) assert.equal(state(o), "pending");
+  const active = {
+    ...delta,
+    publication: "active" as const,
+    promotionAllowed: true,
+    benefitConfirmed: true,
+    cohort: "test",
+    steps: ["test"],
+    verifiedAt: asOf,
+  };
+  assert.equal(state(active, asOf), "active");
+  assert.equal(state({ ...active, expiresAt: "2026-12-18" }, asOf), "expired");
+  assert.equal(state(active, "2027-02-01"), "pending");
+  assert.equal(state({ ...active, publication: "paused" }), "paused");
+  assert.throws(() =>
+    state({ ...active, referralUrl: "https://example.org/" }),
+  );
+  assert.throws(() => state({ ...active, discount: 600 }));
+});
+test("calculations", () => {
+  assert.equal(calculate(false, false, 480, 600), "80.00%");
+  assert.equal(calculate(false, false, 0, 600), "0.00%");
+  assert.equal(calculate(true, false, 1000, 50), "₹500 saved · ₹500 payable");
+  assert.equal(calculate(true, true, 2999, 500), "₹500 saved · ₹2,499 payable");
+  for (const [a, b] of [
+    [1, 0],
+    [2, 1],
+    [-1, 2],
+    [NaN, 2],
+    [Infinity, 2],
+  ])
+    assert.throws(() => calculate(false, false, a, b));
+  assert.throws(() => calculate(true, true, 20, 21));
+  assert.throws(() => calculate(true, false, 20, 101));
+});
+test("static SEO, publication and internal links", () => {
+  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
+  for (const key of ["title", "path", "description"] as const)
+    assert.equal(new Set(pages.map((p) => p[key])).size, pages.length);
+  for (const p of pages) {
+    const html = readFileSync(
+      "dist" + (p.path === "/" ? "/index" : p.path) + ".html",
+      "utf8",
+    );
+    assert.equal(html.match(/<h1>/g)?.length, 1);
+    assert.ok(html.includes('rel="canonical" href="' + domain + p.path + '"'));
+    if (!p.offer || state(p.offer) !== "active")
+      assert.ok(!html.includes("DEEP"));
+    assert.equal(
+      sitemap.includes("<loc>" + domain + p.path + "</loc>"),
+      !p.hidden,
+    );
+    if (!p.hidden) JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1]);
+    for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)/g))
+      assert.ok(
+        pages.some((q) => q.path === href),
+        href,
+      );
+  }
+});
