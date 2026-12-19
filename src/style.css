@@ -422,6 +422,9 @@ li::marker {
   margin-top: 32px;
   border-top: 1px solid var(--border);
 }
+.article aside h2:not(:first-child) {
+  margin-top: 24px;
+}
 .article aside {
   margin-top: 32px;
 }
@@ -716,6 +719,14 @@ form small {
 .referral-card .card:hover strong {
   text-decoration: underline;
 }
+.referral-card .benefit {
+  margin: 0 16px 10px;
+  font:
+    700 15px/1.45 Inter,
+    sans-serif;
+  color: var(--primary);
+  text-wrap: balance;
+}
 .referral-card .code-actions,
 .pending-code {
   background: var(--tint);
@@ -755,6 +766,14 @@ form small {
   margin-top: 12px;
 }
 @media (max-width: 1080px) {
+  .referral-card .benefit {
+    margin: 0 16px 10px;
+    font:
+      700 15px/1.45 Inter,
+      sans-serif;
+    color: var(--primary);
+    text-wrap: balance;
+  }
   .referral-card .code-actions,
   .pending-code {
     margin: 0 10px 10px;

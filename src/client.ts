@@ -15,12 +15,29 @@ function track(name: string, extra: Record<string, string> = {}) {
   if (analytics)
     gtag("event", name, {
       page_path: path,
+      ...attribution,
       page_location: location.origin + path,
       page_referrer: "",
       ...(offer ? { offer_id: offer, status } : {}),
       ...extra,
     });
 }
+// Send only named campaign values. Never forward arbitrary query strings.
+const query = new URLSearchParams(location.search);
+const source = query.get("utm_source");
+const campaign = query.get("utm_campaign");
+const attribution =
+  source &&
+  ["instagram", "reddit", "quora", "youtube"].includes(source) &&
+  campaign &&
+  ["nset_2027", "delta_prep", "student_tools"].includes(campaign) &&
+  query.get("utm_medium") === "social"
+    ? {
+        campaign_source: source,
+        campaign_medium: "social",
+        campaign_name: campaign,
+      }
+    : {};
 if (analytics && ga && location.hostname === "lifebeyondjee.in") {
   const tag = document.createElement("script");
   tag.async = true;
@@ -28,12 +45,13 @@ if (analytics && ga && location.hostname === "lifebeyondjee.in") {
   gtag("js", new Date());
   gtag("config", ga, {
     send_page_view: false,
+    ...attribution,
     page_location: location.origin + path,
     page_referrer: "",
   });
   document.head.append(tag);
 }
-track("page_view");
+if (path !== "/404") track("page_view");
 if (offer) track("offer_view");
 if (article) track("guide_view", { slug: path! });
 document.addEventListener("click", (e) => {

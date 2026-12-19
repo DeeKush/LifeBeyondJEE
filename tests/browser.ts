@@ -18,7 +18,9 @@ const issues: string[] = [];
 page.on("pageerror", (err) => issues.push(err.message));
 mkdirSync("qa", { recursive: true });
 try {
-  for (const r of config.redirects) {
+  for (const r of config.redirects.filter(
+    (r) => !r.source.includes(":") && !r.source.endsWith("/"),
+  )) {
     const res = await ctx.request.get(r.source + "/?src=test", {
       maxRedirects: 0,
     });
@@ -146,6 +148,27 @@ try {
       );
     }
   }
+  await page.goto(
+    "/?utm_source=instagram&utm_medium=social&utm_campaign=nset_2027&private=hidden",
+  );
+  const view = await page.evaluate(() =>
+    JSON.stringify(Reflect.get(window, "dataLayer")),
+  );
+  assert.match(view, /instagram/);
+  assert.doesNotMatch(view, /hidden/);
+  await page.addScriptTag({
+    content: "document.addEventListener('click',e=>e.preventDefault())",
+  });
+  await page.click('footer a[href*="scaler.com"]');
+  const sourceEvents = await page.evaluate(() =>
+    JSON.stringify(Reflect.get(window, "dataLayer")),
+  );
+  assert.equal(sourceEvents.split("official_source_click").length, 2);
+  await page.goto("/guides/scaler-nset-admission");
+  const guideEvents = await page.evaluate(() =>
+    JSON.stringify(Reflect.get(window, "dataLayer")),
+  );
+  assert.equal(guideEvents.split("guide_view").length, 2);
   await page.goto("/ssb-ug-referral-code");
   assert.equal(await page.locator("[data-copy-offer] button").count(), 0);
   await page.goto("/delta-education-referral-code");

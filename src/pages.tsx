@@ -38,13 +38,31 @@ export type Page = {
   title: string;
   description: string;
   body: ReactNode;
+  modified?: string;
   hidden?: boolean;
   article?: boolean;
   offer?: Offer;
 };
 const icons = [GraduationCap, Layers, BriefcaseBusiness],
   bookIcons = [BookOpen, NotebookPen, ListChecks, School, MessagesSquare];
-export const date = <time dateTime={asOf}>19 Dec 2026</time>;
+export const date = (
+  <time dateTime={asOf}>
+    {new Date(asOf).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })}
+  </time>
+);
+function benefit(o: Offer) {
+  if (!showsCode(state(o))) return "";
+  if (o.id === "sst-nset")
+    return o.discount + "% off the Scaler NSET application fee";
+  if (o.id === "delta")
+    return money(o.discount!) + " off eligible Delta courses";
+  return "";
+}
 function Guides({ home = false }) {
   return (
     <div className="grid two" id="library">
@@ -139,7 +157,10 @@ function Home() {
                   <ArrowRight />
                 </a>
                 {showsCode(state(o)) ? (
-                  <CopyCode o={o} />
+                  <div>
+                    <p className="benefit">{benefit(o)}</p>
+                    <CopyCode o={o} />
+                  </div>
                 ) : (
                   <div className="pending-code">
                     {o === ssb ? "Code pending" : "Code unavailable"}
@@ -151,7 +172,8 @@ function Home() {
         </div>
         <small className="referral-terms">
           We may earn a <a href="/referral-disclosure">referral commission</a>.
-          Check eligibility and the final price before paying.
+          Scaler’s discount applies to eligible learner referrals. Confirm the
+          final price with each provider before paying.
         </small>
       </section>
       <section>
@@ -193,7 +215,17 @@ function OfferPage({ o }: { o: Offer }) {
           {published ? (
             <>
               <CopyCode o={o} />
-              <p>{o.conditions}</p>
+              <p>
+                <strong>{benefit(o)}</strong>
+                {o === sst
+                  ? " for eligible Scaler learner referrals."
+                  : " on Elevate, Achiever and Elite."}
+              </p>
+              <p>
+                {prep
+                  ? "Check that the reduction appears in your order summary."
+                  : "Use the code only if Scaler offers a learner referral field."}
+              </p>
               {status === "active" && (
                 <ol>
                   {o.steps.map((s) => (
@@ -241,18 +273,20 @@ function OfferPage({ o }: { o: Offer }) {
           <>
             <h2>Checking an undergraduate application</h2>
             <p>
-              The dashboard may ask you to sign in. Confirm that the application
-              names your undergraduate programme before entering details. Fees
-              and offers for postgraduate courses do not apply here.
+              We have not confirmed the undergraduate test name, syllabus or
+              referral terms. NSET information here covers Scaler School of
+              Technology. Don’t use a postgraduate business programme’s fees or
+              test rules for an undergraduate application.
             </p>
           </>
         ) : prep ? (
           <>
             <h2>Compare Delta course fees</h2>
             <p>
-              These are examples from a provider dashboard recorded as of {date}
-              . They show how a {money(o.discount!)} reduction would work,
-              without confirming availability today.
+              <a href={delta.officialInfoUrl}>Delta Education</a> lists these
+              course fees as of {date}. The referral totals use the{" "}
+              {money(o.discount!)} reduction shown in the referral dashboard.
+              Confirm the deduction at checkout before enrolling.
             </p>
             <table>
               <thead>
@@ -272,6 +306,20 @@ function OfferPage({ o }: { o: Offer }) {
                 ))}
               </tbody>
             </table>
+            <h2>Which Delta course fits your preparation?</h2>
+            <p>
+              Delta describes Elevate as interview practice, Achiever as mock
+              tests plus interview preparation, and Elite as broader teaching
+              with practice and doubt sessions. Choose based on what you still
+              need to learn.
+            </p>
+            <p>
+              For example, if you finish a timed paper comfortably but struggle
+              to explain solutions aloud, start with a practice interview. If
+              you lose time reading data tables, try the{" "}
+              <a href={pattern}>free NSET practice questions</a> before buying a
+              full course.
+            </p>
             <h2>Is paid preparation worth it?</h2>
             <p>
               Try one timed mock and list the questions you couldn’t finish. If
@@ -291,6 +339,38 @@ function OfferPage({ o }: { o: Offer }) {
               {money(o.illustrativePayable!)} to pay. This example does not
               confirm that a particular code will work.
             </p>
+          </>
+        )}
+        {!business && (
+          <>
+            <h2>How do I use {o.code}?</h2>
+            <ol>
+              <li>
+                Copy the code above.{" "}
+                {prep
+                  ? "Open the Delta referral link and select the course you want."
+                  : "Open Scaler admissions and select your SST intake."}
+              </li>
+              <li>
+                {prep
+                  ? "Check the order summary first. If the saving is missing and a code field appears, paste the code once."
+                  : "The admissions link is a general link. If Scaler shows a learner referral field, paste the code before you pay."}
+              </li>
+              <li>
+                {prep
+                  ? "Compare the final amount with the matching course row above."
+                  : "Check the application fee separately from tuition. A referral does not change the programme fee."}{" "}
+                If the field is missing or the fee is unchanged, ask the
+                provider before paying.
+              </li>
+            </ol>
+            {!prep && (
+              <p>
+                Check <a href={admission}>2027 eligibility and dates</a> and the{" "}
+                <a href={registration}>registration checklist</a> before
+                submitting.
+              </p>
+            )}
           </>
         )}
         <h2>Common questions</h2>
@@ -436,25 +516,32 @@ const simple = (
 export const pages: Page[] = [
   {
     path: "/",
-    title: "Explore your options beyond JEE",
+    title: "Beyond JEE – NSET guides, referral codes & student tools",
     description:
-      "Explore Scaler NSET admissions, Delta preparation, referral availability and free student calculators with an independent student guide.",
+      "Compare Scaler NSET and Delta Education referral codes, check 2027 eligibility and exam dates, and calculate fees with independent student guides.",
     body: <Home />,
   },
   ...offers.map((o) => ({
     path: "/" + o.slug,
     title: o.title + " referral code" + (o === sst ? " 2027" : ""),
-    description:
-      "Check " +
-      o.summary +
-      " referral status, fee conditions and official next steps before you pay.",
+    description: showsCode(state(o))
+      ? "Copy " +
+        o.title +
+        " referral code " +
+        o.code +
+        " for " +
+        benefit(o) +
+        ". Check eligibility and the final price before payment."
+      : "Check " +
+        o.summary +
+        " referral status and official programme information.",
     offer: o,
     hidden: o === ssb,
     body: <OfferPage o={o} />,
   })),
   {
     path: "/guides",
-    title: "Admission guides",
+    title: "NSET admission guides, exam preparation and SST student life",
     description:
       "Explore NSET registration, exam preparation and student perspectives on SST.",
     body: (
@@ -498,6 +585,22 @@ export const pages: Page[] = [
                 {content}
               </section>
             ))}
+            {path === pattern && (
+              <p>
+                Need help choosing between mock tests and lessons? Compare{" "}
+                <a href={"/" + delta.slug}>
+                  Delta course fees and self-study options
+                </a>
+                .
+              </p>
+            )}
+            {path === admission && (
+              <p>
+                For a student perspective, read the{" "}
+                <a href={review}>first-year SST review</a> and the{" "}
+                <a href={faq}>NSET FAQ</a>.
+              </p>
+            )}
             <h2>Official sources</h2>
             <div className="sources">
               <a href={sst.officialInfoUrl}>
@@ -523,7 +626,7 @@ export const pages: Page[] = [
                 {heading}
               </a>
             ))}
-            <h3>Related reading</h3>
+            <h2>Related reading</h2>
             <a href={path === admission ? registration : admission}>
               {path === admission
                 ? "Registration checklist"
@@ -537,7 +640,7 @@ export const pages: Page[] = [
   })),
   {
     path: "/tools",
-    title: "Student tools",
+    title: "Student tools for marks percentages and fee savings",
     description: "Free, private calculators for marks and application fees.",
     body: (
       <>

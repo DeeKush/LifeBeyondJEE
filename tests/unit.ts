@@ -99,3 +99,44 @@ test("static SEO, publication and internal links", () => {
       );
   }
 });
+
+test("discounts and crawlable linked metadata", () => {
+  const home = readFileSync("dist/index.html", "utf8");
+  assert.match(home, /50% off the Scaler NSET application fee/);
+  assert.match(home, /₹500 off eligible Delta courses/);
+  assert.doesNotMatch(home, /data-copy-offer="ssb-ug"/);
+  const robots = readFileSync("dist/robots.txt", "utf8");
+  assert.ok(
+    robots.includes("Allow: /") && robots.includes(domain + "/sitemap.xml"),
+  );
+  for (const p of pages) {
+    const html = readFileSync(
+      "dist" + (p.path === "/" ? "/index" : p.path) + ".html",
+      "utf8",
+    );
+    assert.ok(
+      html.includes('property="og:url" content="' + domain + p.path + '"'),
+    );
+    assert.ok(html.includes('name="twitter:image"'));
+    if (p.hidden) {
+      assert.ok(html.includes("noindex,follow"));
+      continue;
+    }
+    const graph = JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1])[
+      "@graph"
+    ] as Record<string, unknown>[];
+    const ids = new Set(graph.map((n) => n["@id"]));
+    assert.equal(ids.size, graph.length);
+    for (const [, id] of JSON.stringify(graph).matchAll(/"@id":"([^"]+)"/g))
+      assert.ok(ids.has(id));
+    const types = graph.map((n) => n["@type"]);
+    for (const kind of ["Organization", "WebSite", "WebPage"])
+      assert.ok(types.includes(kind));
+    assert.equal(types.includes("BreadcrumbList"), p.path !== "/");
+    assert.equal(types.includes("Article"), !!p.article);
+    if (p.article)
+      assert.ok(graph.find((n) => n["@type"] === "Article")?.citation);
+    for (const [, path] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g))
+      assert.ok(readFileSync("dist" + path).length);
+  }
+});

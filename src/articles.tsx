@@ -17,7 +17,7 @@ export const articles: {
 }[] = [
   {
     path: admission,
-    title: "Scaler NSET admission guide 2027",
+    title: "Scaler NSET 2027 registration, eligibility and dates",
     category: "Admissions",
     description:
       "For the January intake, Scaler lists 9 January 2027 at 11:59 pm as the application deadline and 10 January as the NSET test date.",
@@ -76,7 +76,7 @@ export const articles: {
   },
   {
     path: pattern,
-    title: "NSET syllabus & exam pattern",
+    title: "NSET syllabus & exam pattern 2027",
     category: "Preparation",
     description:
       "The 2027 NSET is a 90-minute online proctored test worth 100 marks. Mathematics carries 56 marks and Logical Reasoning carries 44.",

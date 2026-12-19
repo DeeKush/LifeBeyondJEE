@@ -6,11 +6,14 @@ import {
   readFileSync,
 } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { build } from "esbuild";
+import { createHash } from "node:crypto";
+import { build, transformSync } from "esbuild";
 import { Menu, ChevronRight } from "lucide-react";
 import { pages, type Page } from "./pages";
-import { domain, asOf, state, sst, delta } from "./model";
+import { domain, state, sst, delta, pdf, pattern } from "./model";
 import tokens from "./design-tokens.json";
+// Editorial dates are independent of build time and offer rechecks.
+const modified = (p: Page) => p.modified ?? "2026-12-19";
 const live = process.env.VERCEL_ENV === "production";
 const ga = process.env.VITE_GA_MEASUREMENT_ID || "G-8VY2KCD5JP";
 const nav = [
@@ -35,26 +38,43 @@ function Layout({ page: p }: { page: Page }) {
     ...nav.filter(([href]) => href === parent),
     [p.path, p.title],
   ];
-  const publisher = {
-    "@type": "Organization",
-    name: "LifeBeyondJEE",
-    url: domain + "/",
-    logo: domain + "/logo-icon.png",
-  };
+  const publisher = { "@id": domain + "/#organization" };
+  const site = { "@id": domain + "/#website" };
+  const page = { "@id": url + "#webpage" };
+  const crumbs = { "@id": url + "#breadcrumb" };
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
-      publisher,
       {
+        ...publisher,
+        "@type": "Organization",
+        name: "LifeBeyondJEE",
+        url: domain + "/",
+        logo: domain + "/logo-icon.png",
+      },
+      {
+        ...site,
         "@type": "WebSite",
         name: "LifeBeyondJEE",
         url: domain + "/",
         publisher,
+        inLanguage: "en-IN",
       },
-      ...(p.path === "/"
-        ? []
-        : [
+      {
+        ...page,
+        "@type": "WebPage",
+        name: p.title,
+        url,
+        description: p.description,
+        isPartOf: site,
+        inLanguage: "en-IN",
+        ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
+        ...(p.article ? { mainEntity: { "@id": url + "#article" } } : {}),
+      },
+      ...(p.path !== "/"
+        ? [
             {
+              ...crumbs,
               "@type": "BreadcrumbList",
               itemListElement: trail.map(([href, name], i) => ({
                 "@type": "ListItem",
@@ -63,18 +83,26 @@ function Layout({ page: p }: { page: Page }) {
                 item: domain + href,
               })),
             },
-          ]),
+          ]
+        : []),
       ...(p.article
         ? [
             {
+              "@id": url + "#article",
               "@type": "Article",
               headline: p.title,
               description: p.description,
-              dateModified: asOf,
-              mainEntityOfPage: url,
+              dateModified: modified(p),
+              mainEntityOfPage: page,
               image,
               author: publisher,
               publisher,
+              inLanguage: "en-IN",
+              citation: [
+                sst.officialInfoUrl,
+                sst.officialFaqUrl,
+                ...(p.path === pattern ? [pdf] : []),
+              ],
             },
           ]
         : []),
@@ -94,6 +122,13 @@ function Layout({ page: p }: { page: Page }) {
         <link rel="canonical" href={url} />
         <link rel="icon" href="/logo-icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/logo-icon.png" />
+        <meta property="og:site_name" content="LifeBeyondJEE" />
+        <meta property="og:locale" content="en_IN" />
+        <meta property="og:image:width" content="1080" />
+        <meta property="og:image:height" content="720" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={p.description} />
+        <meta name="twitter:image" content={image} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={p.description} />
         <meta property="og:url" content={url} />
@@ -109,19 +144,19 @@ function Layout({ page: p }: { page: Page }) {
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href="/manrope.woff2"
+          href={fonts.manrope}
         />
-        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href={styleURL} />
         {!p.hidden && (
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
           />
         )}
-        <script src="/client.js" defer />
+        <script src={scriptURL} defer />
       </head>
       <body
-        data-ga={live ? ga : undefined}
+        data-ga={live && p.path !== "/404" ? ga : undefined}
         data-path={p.path}
         data-offer={p.offer?.id}
         data-status={p.offer ? state(p.offer) : undefined}
@@ -221,30 +256,45 @@ function Layout({ page: p }: { page: Page }) {
 }
 mkdirSync("dist", { recursive: true });
 cpSync("public", "dist", { recursive: true });
-for (const font of ["manrope", "inter"]) {
-  const root = "node_modules/@fontsource-variable/" + font;
-  copyFileSync(
-    root + "/files/" + font + "-latin-wght-normal.woff2",
-    "dist/" + font + ".woff2",
-  );
-  copyFileSync(root + "/LICENSE", "dist/" + font + "-license.txt");
-}
 const write = (f: string, value: string) => writeFileSync("dist/" + f, value);
-write(
-  "style.css",
+mkdirSync("dist/assets", { recursive: true });
+function asset(name: string, extension: string, contents: Uint8Array | string) {
+  const hash = createHash("sha256").update(contents).digest("hex").slice(0, 16);
+  const path = "/assets/" + name + "-" + hash + "." + extension;
+  writeFileSync("dist" + path, contents);
+  return path;
+}
+function fontFile(font: string) {
+  const root = "node_modules/@fontsource-variable/" + font;
+  copyFileSync(root + "/LICENSE", "dist/" + font + "-license.txt");
+  return asset(
+    font,
+    "woff2",
+    readFileSync(root + "/files/" + font + "-latin-wght-normal.woff2"),
+  );
+}
+const fonts = { inter: fontFile("inter"), manrope: fontFile("manrope") };
+const tokensCSS =
   ":root{" +
-    Object.entries(tokens.colors)
-      .map(([k, v]) => "--" + k + ":" + v)
-      .join(";") +
-    "}" +
-    readFileSync("src/style.css", "utf8"),
+  Object.entries(tokens.colors)
+    .map(([k, v]) => "--" + k + ":" + v)
+    .join(";") +
+  "}";
+const styles = readFileSync("src/style.css", "utf8")
+  .replace("/manrope.woff2", fonts.manrope)
+  .replace("/inter.woff2", fonts.inter);
+const styleURL = asset(
+  "style",
+  "css",
+  transformSync(tokensCSS + styles, { loader: "css", minify: true }).code,
 );
-await build({
+const script = await build({
   entryPoints: ["src/client.ts"],
   bundle: true,
   minify: true,
-  outfile: "dist/client.js",
+  write: false,
 });
+const scriptURL = asset("client", "js", script.outputFiles[0].contents);
 for (const page of pages) {
   const name = page.path === "/" ? "/index" : page.path;
   mkdirSync("dist" + name.slice(0, name.lastIndexOf("/")), { recursive: true });
@@ -264,7 +314,7 @@ write(
           domain +
           p.path +
           "</loc><lastmod>" +
-          asOf +
+          modified(p) +
           "</lastmod></url>",
       )
       .join("\n") +
