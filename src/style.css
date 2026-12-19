@@ -697,3 +697,6 @@ form small {
     display: none;
   }
 }
+.code-actions {
+  margin: 16px 0;
+}

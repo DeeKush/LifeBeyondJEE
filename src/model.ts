@@ -1,7 +1,10 @@
 import data from "./referrals.json";
 export const { domain, asOf } = data;
 export { calculate, money } from "./math";
-type Status = "pending" | "draft" | "active" | "paused" | "expired";
+type Status =
+  "pending" | "draft" | "code-only" | "active" | "paused" | "expired";
+export const showsCode = (status: Status) =>
+  status === "code-only" || status === "active";
 export type Offer = (typeof data.offers)[number] & {
   title: string;
   summary: string;
@@ -25,8 +28,8 @@ export const offers: Offer[] = data.offers.map((o, i) => ({
   ...o,
   title: names[i][0],
   summary: names[i][1],
-  publication: "pending",
-  destinationTested: o.id === "delta",
+  publication: o.status === "code-only" ? "code-only" : "pending",
+  destinationTested: o.id === "delta" || o.id === "sst-nset",
   sourceConfirmed: i < 2,
   codeConfirmed: !!o.code,
   benefitConfirmed: false,
@@ -56,6 +59,17 @@ export function state(
   if (o.id === "delta" && o.referralUrl !== origin + "/r/" + o.code)
     throw Error("Invalid token");
   if (o.expiresAt && o.expiresAt < today) return "expired";
+  // A published code does not establish a checkout benefit.
+  if (o.publication === "code-only") {
+    const destination = o.id === "sst-nset" ? o.officialInfoUrl : o.referralUrl;
+    return o.code &&
+      o.codeConfirmed &&
+      o.sourceConfirmed &&
+      destination &&
+      o.destinationTested
+      ? "code-only"
+      : "pending";
+  }
   if (o.publication !== "active") return o.publication;
   if (
     !o.code ||

@@ -12,7 +12,7 @@
       "slug": "scaler-nset-referral-code",
       "code": "DEEP6F37",
       "codeEvidence": "owner-confirmed",
-      "status": "pending-link-recheck",
+      "status": "code-only",
       "officialInfoUrl": "https://www.scaler.com/school-of-technology/admission/",
       "officialFaqUrl": "https://www.scaler.com/school-of-technology/faq/",
       "referralUrl": null,
@@ -20,7 +20,7 @@
       "discountType": "percent",
       "discount": 50,
       "illustrativePayable": 500,
-      "conditions": "Eligible Scaler learner referrals only; verify cycle and checkout before publication.",
+      "conditions": "Copy the code and open Scaler admissions. If the NSET application offers a referral field, paste the code there. Check your eligibility and final fee before paying.",
       "accent": "blue"
     },
     {
@@ -31,10 +31,10 @@
       "code": "DEEP2894",
       "referralUrl": "https://www.thedelta.co.in/r/DEEP2894",
       "officialInfoUrl": "https://www.thedelta.co.in/",
-      "status": "owner-confirmed-checkout-pending",
+      "status": "code-only",
       "discountType": "fixed",
       "discount": 500,
-      "conditions": "Owner-provided dashboard; rates and enrollment subject to change. Verify checkout.",
+      "conditions": "Open the Delta referral link and choose your course. If prompted, paste the code at checkout. Check the final price before paying.",
       "courses": [
         {
           "name": "Elevate",

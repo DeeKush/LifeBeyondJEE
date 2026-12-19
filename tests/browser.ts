@@ -136,11 +136,13 @@ try {
       fail ? /selected/ : /copied/,
     );
   }
-  await page.goto("/delta-education-referral-code");
+  await page.goto("/ssb-ug-referral-code");
   assert.equal(await page.locator("#copy").count(), 0);
+  await page.goto("/delta-education-referral-code");
+  assert.equal(await page.locator("#copy").count(), 1);
   assert.equal(
     await page.locator("main .button").getAttribute("href"),
-    "https://www.thedelta.co.in/",
+    "https://www.thedelta.co.in/r/DEEP2894",
   );
   await page.addScriptTag({
     content: "document.addEventListener('click',e=>e.preventDefault())",
@@ -149,7 +151,7 @@ try {
   const events = await page.evaluate(() =>
     JSON.stringify(Reflect.get(window, "dataLayer")),
   );
-  for (const name of ["offer_view", "official_source_click"])
+  for (const name of ["offer_view", "referral_outbound_click"])
     assert.equal(events.split(name).length, 2);
   console.log("Interactions passed");
   assert.deepEqual(issues, []);

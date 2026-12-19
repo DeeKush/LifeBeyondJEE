@@ -20,6 +20,7 @@ import {
   ssb,
   delta,
   state,
+  showsCode,
   money,
   asOf,
   admission,
@@ -119,7 +120,7 @@ function Home() {
                   <strong>{o.title}</strong>
                   <small>{o.summary}</small>
                   <b>
-                    {state(o) === "active"
+                    {showsCode(state(o))
                       ? "View code"
                       : o === ssb
                         ? "Code pending"
@@ -157,7 +158,7 @@ function Home() {
 }
 function OfferPage({ o }: { o: Offer }) {
   const status = state(o),
-    active = status === "active",
+    published = showsCode(status),
     business = o === ssb,
     prep = o === delta;
   return (
@@ -168,21 +169,23 @@ function OfferPage({ o }: { o: Offer }) {
         </h1>
         <div className="note">
           <strong>{o.provider}</strong>
-          {active ? (
+          {published ? (
             <>
-              <p>{o.conditions}</p>
-              <div className="actions">
+              <div className="actions code-actions">
                 <code tabIndex={0}>{o.code}</code>
                 <button id="copy">
                   <Copy /> Copy code
                 </button>
               </div>
               <div role="status" id="feedback" />
-              <ol>
-                {o.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
+              <p>{o.conditions}</p>
+              {status === "active" && (
+                <ol>
+                  {o.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              )}
             </>
           ) : (
             <p>
@@ -200,11 +203,13 @@ function OfferPage({ o }: { o: Offer }) {
         </div>
         <a
           className="button"
-          href={active ? o.referralUrl! : o.officialInfoUrl}
-          rel={active ? "sponsored noopener" : undefined}
+          href={published && o.referralUrl ? o.referralUrl : o.officialInfoUrl}
+          rel={published ? "sponsored noopener" : undefined}
         >
-          {active
-            ? "Continue to provider"
+          {published
+            ? prep
+              ? "Open Delta referral link"
+              : "Apply on Scaler"
             : business
               ? "Open Scaler UG dashboard"
               : prep

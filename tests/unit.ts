@@ -6,7 +6,7 @@ import {
   delta,
   sst,
   ssb,
-  offers,
+  showsCode,
   state,
   asOf,
   domain,
@@ -17,7 +17,13 @@ test("referral gates and expiry", () => {
   assert.equal(sst.code, "DEEP6F37");
   assert.equal(delta.code, "DEEP2894");
   assert.equal(ssb.code, null);
-  for (const o of offers) assert.equal(state(o), "pending");
+  assert.equal(state(ssb), "pending");
+  for (const o of [sst, delta]) {
+    assert.equal(state(o), "code-only");
+    assert.equal(state({ ...o, codeConfirmed: false }), "pending");
+    assert.equal(state({ ...o, publication: "paused" }), "paused");
+    assert.equal(state({ ...o, expiresAt: "2026-12-18" }, asOf), "expired");
+  }
   const active = {
     ...delta,
     publication: "active" as const,
@@ -63,8 +69,17 @@ test("static SEO, publication and internal links", () => {
     );
     assert.equal(html.match(/<h1>/g)?.length, 1);
     assert.ok(html.includes('rel="canonical" href="' + domain + p.path + '"'));
-    if (!p.offer || state(p.offer) !== "active")
+    if (!p.offer || !showsCode(state(p.offer)))
       assert.ok(!html.includes("DEEP"));
+    else {
+      assert.ok(html.includes(p.offer.code!));
+      assert.ok(html.includes('id="copy"'));
+      assert.ok(
+        html.includes(
+          'href="' + (p.offer.referralUrl ?? p.offer.officialInfoUrl) + '"',
+        ),
+      );
+    }
     assert.equal(
       sitemap.includes("<loc>" + domain + p.path + "</loc>"),
       !p.hidden,
