@@ -28,7 +28,7 @@ try {
     assert.equal(res.headers().location, r.destination + "?src=test");
   }
   assert.equal((await page.goto("/missing"))?.status(), 404);
-  for (const width of [1440, 390, 320, 375, 768, 1024]) {
+  for (const width of [1440, 390, 360, 320, 375, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     const thumbs = [];
     for (const [i, p] of pages.entries()) {
@@ -174,18 +174,35 @@ try {
   await page.goto("/delta-education-referral-code");
   assert.equal(await page.locator("[data-copy-offer] button").count(), 1);
   assert.equal(
-    await page.locator("main .button").getAttribute("href"),
+    await page.locator('main a[rel~="sponsored"]').getAttribute("href"),
     "https://www.thedelta.co.in/r/DEEP2894",
   );
   await page.addScriptTag({
     content: "document.addEventListener('click',e=>e.preventDefault())",
   });
-  await page.click("main .button");
+  await page.click('main a[rel~="sponsored"]');
   const events = await page.evaluate(() =>
     JSON.stringify(Reflect.get(window, "dataLayer")),
   );
   for (const name of ["offer_view", "referral_outbound_click"])
     assert.equal(events.split(name).length, 2);
+  await page.goto("/mentorship");
+  assert.equal(await page.locator('[data-mentorship-event="mentorship_book_click"]').count(), 3);
+  await page.addScriptTag({ content: "document.addEventListener('click', e => e.preventDefault())" });
+  await page.locator('[data-mentorship-event="mentorship_book_click"][data-service-id="nset-guidance"]').click();
+  const mentorshipEvents = await page.evaluate(() => Array.from(Reflect.get(window, "dataLayer"), (item: IArguments) => Array.from(item)));
+  const booking = mentorshipEvents.filter(event => event[1] === "mentorship_book_click");
+  assert.equal(booking.length, 1);
+  assert.deepEqual(booking[0][2], {
+    page_path: "/mentorship",
+    page_location: "http://127.0.0.1:48219/mentorship",
+    page_referrer: "",
+    service_id: "nset-guidance",
+    service_price: "49",
+    placement: "mentorship",
+  });
+  assert.ok(mentorshipEvents.some(event => event[1] === "mentorship_page_visit"));
+  assert.ok(!mentorshipEvents.some(event => event[1] === "referral_outbound_click"));
   console.log("Interactions passed");
   assert.deepEqual(issues, []);
 } finally {

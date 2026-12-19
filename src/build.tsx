@@ -12,6 +12,7 @@ import { Menu, ChevronRight } from "lucide-react";
 import { pages, type Page } from "./pages";
 import { domain, state, sst, delta, pdf, pattern } from "./model";
 import tokens from "./design-tokens.json";
+import { mentor, sessions, mentorshipFAQs } from "./mentorship";
 // Editorial dates are independent of build time and offer rechecks.
 const modified = (p: Page) => p.modified ?? "2026-12-19";
 const live = process.env.VERCEL_ENV === "production";
@@ -20,12 +21,13 @@ const nav = [
   ["/#referrals", "Referrals"],
   ["/guides", "Guides"],
   ["/tools", "Tools"],
+  ["/mentorship", "Mentorship"],
   ["/about", "About"],
 ];
 function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
     title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
-    image = domain + "/study.webp";
+    image = domain + (p.path === "/mentorship" ? "/mentorship-nset.webp" : "/study.webp");
   const parent = p.article
     ? "/guides"
     : p.path.startsWith("/tools/")
@@ -39,6 +41,8 @@ function Layout({ page: p }: { page: Page }) {
     [p.path, p.title],
   ];
   const publisher = { "@id": domain + "/#organization" };
+  const person = { "@id": domain + "/about#deepak-kushwaha" };
+  const hasMentor = p.path === "/about" || p.path === "/mentorship";
   const site = { "@id": domain + "/#website" };
   const page = { "@id": url + "#webpage" };
   const crumbs = { "@id": url + "#breadcrumb" };
@@ -51,7 +55,30 @@ function Layout({ page: p }: { page: Page }) {
         name: "LifeBeyondJEE",
         url: domain + "/",
         logo: domain + "/logo-icon.png",
+        ...(hasMentor ? { founder: person } : {}),
       },
+      ...(hasMentor ? [{
+        ...person, "@type": "Person", name: mentor.name,
+        url: domain + "/about#deepak-kushwaha",
+        sameAs: [mentor.portfolio, mentor.topmate, mentor.linkedin],
+        description: "Current SST student, batch of 2029, and founder of LifeBeyondJEE.",
+      }] : []),
+      ...(p.path === "/mentorship" ? [
+        ...sessions.map((session) => ({
+          "@id": url + "#" + session.id,
+          "@type": "Service",
+          name: session.title,
+          description: session.description,
+          provider: person,
+          offers: { "@type": "Offer", price: session.price, priceCurrency: "INR", url: session.bookingUrl },
+        })),
+        { "@id": url + "#faq", "@type": "FAQPage",
+          mainEntity: mentorshipFAQs.map(([question, answer]) => ({
+            "@type": "Question", name: question,
+            acceptedAnswer: { "@type": "Answer", text: answer },
+          })),
+        },
+      ] : []),
       {
         ...site,
         "@type": "WebSite",
@@ -127,8 +154,8 @@ function Layout({ page: p }: { page: Page }) {
         <link rel="apple-touch-icon" href="/logo-icon.png" />
         <meta property="og:site_name" content="LifeBeyondJEE" />
         <meta property="og:locale" content="en_IN" />
-        <meta property="og:image:width" content="1080" />
-        <meta property="og:image:height" content="720" />
+        <meta property="og:image:width" content={p.path === "/mentorship" ? "640" : "1080"} />
+        <meta property="og:image:height" content={p.path === "/mentorship" ? "390" : "720"} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={p.description} />
         <meta name="twitter:image" content={image} />
@@ -139,7 +166,7 @@ function Layout({ page: p }: { page: Page }) {
         <meta property="og:image" content={image} />
         <meta
           property="og:image:alt"
-          content="A student’s study desk and application checklist"
+          content={p.path === "/mentorship" ? "NSET 2027 preparation and interview guidance" : "A student’s study desk and application checklist"}
         />
         <meta name="twitter:card" content="summary_large_image" />
         <link
@@ -240,7 +267,9 @@ function Layout({ page: p }: { page: Page }) {
             </div>
             <div>
               <a href="/about">About</a>
+              <a href="/mentorship">Mentorship</a>
               <a href="/contact">Contact & corrections</a>
+              <a href={mentor.portfolio} data-mentorship-event="mentor_portfolio_click" data-placement="footer">Built by Deepak Kushwaha</a>
             </div>
             <div>
               <a href="/editorial-policy">Editorial policy</a>

@@ -32,6 +32,7 @@ import {
   pdf,
 } from "./model";
 import { articles } from "./articles";
+import { ContextualMentorshipCTA, MentorProfile, MentorshipPage, MentorshipSection, mentor } from "./mentorship";
 import type { ReactNode } from "react";
 export type Page = {
   path: string;
@@ -186,6 +187,7 @@ function Home() {
         </div>
         <Guides home />
       </section>
+      <MentorshipSection home />
       <section className="note">
         <h2>From a student at SST</h2>
         <p>
@@ -395,6 +397,11 @@ function OfferPage({ o }: { o: Offer }) {
               : "Treat a referral as a possible fee change only. It carries no promise of admission, scholarship or placement."}
           </p>
         </details>
+        {business ? (
+          <p>For general college questions, explore <a href="/mentorship">student mentorship</a>.</p>
+        ) : (
+          <ContextualMentorshipCTA placement={o.slug} />
+        )}
       </article>
       <aside>
         <h2>Before you pay</h2>
@@ -610,6 +617,10 @@ export const pages: Page[] = [
                 <a href={faq}>NSET FAQ</a>.
               </p>
             )}
+            <ContextualMentorshipCTA placement={path.slice(1)} insights={path === review} />
+            {path === review && (
+              <p className="fine">Student perspective from the LifeBeyondJEE team. <a href="/about#deepak-kushwaha">Meet founder Deepak Kushwaha</a>.</p>
+            )}
             <h2>Official sources</h2>
             <div className="sources">
               <a href={sst.officialInfoUrl}>
@@ -687,6 +698,7 @@ export const pages: Page[] = [
     "About LifeBeyondJEE",
     "An independent student guide to the choices that come after Class 12.",
     <>
+      <MentorProfile placement="about" />
       <h2>Why we started</h2>
       <p>
         Our first guides grew out of an SST student’s experience in Bengaluru.
@@ -696,7 +708,7 @@ export const pages: Page[] = [
       </p>
       <p>
         Read the <a href={review}>student review</a> for that perspective, or
-        start with the <a href={faq}>NSET FAQ</a>.
+        start with the <a href={faq}>NSET FAQ</a>. For individual questions, explore <a href="/mentorship">student mentorship</a>.
       </p>
       <h2>How we stay independent</h2>
       <p>
@@ -706,6 +718,12 @@ export const pages: Page[] = [
       </p>
     </>,
   ),
+  {
+    path: "/mentorship",
+    title: "NSET & Scaler Student Mentorship 2027",
+    description: "Book a 1:1 session with a current SST student for NSET preparation, interview guidance, college selection, fees and honest Scaler student insights.",
+    body: <MentorshipPage />,
+  },
   simple(
     "/contact",
     "Contact & corrections",
@@ -713,15 +731,14 @@ export const pages: Page[] = [
     <>
       <h2>Suggest a correction</h2>
       <p>
-        Use the public project’s issue tracker if you have a GitHub account.
-        Leave out names, application numbers, marks, payment details and private
-        screenshots.
+        Send the affected page and a public source using the founder's portfolio contact form.
+        Leave out application numbers, marks, payment details and private screenshots.
       </p>
       <a
         className="button"
-        href="https://github.com/DeeKush/LifeBeyondJEE/issues/new"
+        href={mentor.portfolio + "#contact"}
       >
-        Open GitHub Issues <ArrowUpRight />
+        Contact the founder <ArrowUpRight />
       </a>
       <h2>Application support</h2>
       <p>
@@ -751,8 +768,8 @@ export const pages: Page[] = [
         logs may include IP addresses and request details.
       </p>
       <p>
-        External sites handle visits under their own policies. GitHub issues can
-        be public. <a href="/contact">Contact us</a> without sharing private
+        External sites handle visits under their own policies. Topmate handles bookings
+        and payments. <a href="/contact">Contact us</a> without sharing private
         information.
       </p>
     </>,

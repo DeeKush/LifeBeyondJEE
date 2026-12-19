@@ -32,6 +32,7 @@ try {
     "/",
     "/scaler-nset-referral-code",
     "/guides/scaler-nset-admission",
+    "/mentorship",
   ]) {
     await page.goto("http://127.0.0.1:48219" + path);
     await page.waitForTimeout(1200);

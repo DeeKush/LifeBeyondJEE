@@ -12,6 +12,7 @@ import {
   domain,
 } from "../src/model";
 import { pages } from "../src/pages";
+import { mentor, sessions } from "../src/mentorship";
 test("referral gates and expiry", () => {
   assert.ok(delta.courses);
   assert.equal(sst.code, "DEEP6F37");
@@ -138,5 +139,21 @@ test("discounts and crawlable linked metadata", () => {
       assert.ok(graph.find((n) => n["@type"] === "Article")?.citation);
     for (const [, path] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g))
       assert.ok(readFileSync("dist" + path).length);
+  }
+});
+
+test("mentorship links, booking prices, public resource and sitemap", () => {
+  const html = readFileSync("dist/mentorship.html", "utf8");
+  assert.ok(readFileSync("dist/sitemap.xml", "utf8").includes(domain + "/mentorship"));
+  assert.ok(html.includes(mentor.resources));
+  assert.ok(readFileSync("dist/about.html", "utf8").includes(mentor.resources));
+  for (const session of sessions) {
+    assert.ok(html.includes(session.bookingUrl));
+    assert.ok(html.includes('data-service-price="' + session.price + '"'));
+    assert.ok(html.includes(session.duration + " min"));
+  }
+  for (const page of pages) {
+    const body = readFileSync("dist" + (page.path === "/" ? "/index" : page.path) + ".html", "utf8");
+    assert.doesNotMatch(body, /github\.com\/DeeKush\/LifeBeyondJEE/i);
   }
 });

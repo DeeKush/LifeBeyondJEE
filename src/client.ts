@@ -54,9 +54,40 @@ if (analytics && ga && location.hostname === "lifebeyondjee.in") {
 if (path !== "/404") track("page_view");
 if (offer) track("offer_view");
 if (article) track("guide_view", { slug: path! });
+if (path === "/mentorship") track("mentorship_page_visit", { placement: "mentorship" });
+function mentorshipProperties(element: HTMLElement) {
+  const { serviceId, servicePrice, placement } = element.dataset;
+  return {
+    ...(serviceId ? { service_id: serviceId } : {}),
+    ...(servicePrice !== undefined ? { service_price: servicePrice } : {}),
+    placement: placement ?? "content",
+  };
+}
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const element = entry.target as HTMLElement;
+      if (element.dataset.mentorshipSection)
+        track("mentorship_section_view", { placement: element.dataset.mentorshipSection });
+      else
+        track("mentorship_service_view", mentorshipProperties(element));
+      observer.unobserve(element);
+    }
+  }, { threshold: 0.25 });
+  document.querySelectorAll("[data-mentorship-section], [data-mentorship-service]").forEach(element => {
+    if (element instanceof HTMLElement && element.dataset.mentorshipService)
+      element.dataset.serviceId = element.dataset.mentorshipService;
+    observer.observe(element);
+  });
+}
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a");
   if (!a) return;
+  if (a.dataset.mentorshipEvent) {
+    track(a.dataset.mentorshipEvent, mentorshipProperties(a));
+    return;
+  }
   if (a.hostname === "github.com" || a.protocol === "mailto:")
     track("contact_click", { channel: a.hostname || "email" });
   else if (a.origin !== location.origin)
