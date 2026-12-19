@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { build, transformSync } from "esbuild";
 import { Menu, ChevronRight } from "lucide-react";
 import { pages, type Page } from "./pages";
-import { domain, state, sst, delta, pdf, pattern } from "./model";
+import { domain, state, sst, delta } from "./model";
 import tokens from "./design-tokens.json";
 import { mentor, sessions, mentorshipFAQs } from "./mentorship";
 // Editorial dates are independent of build time and offer rechecks.
@@ -125,11 +125,7 @@ function Layout({ page: p }: { page: Page }) {
               author: publisher,
               publisher,
               inLanguage: "en-IN",
-              citation: [
-                sst.officialInfoUrl,
-                sst.officialFaqUrl,
-                ...(p.path === pattern ? [pdf] : []),
-              ],
+              citation: p.articleSources?.map(({ url }) => url),
             },
           ]
         : []),

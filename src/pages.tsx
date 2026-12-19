@@ -29,7 +29,6 @@ import {
   review,
   faq,
   type Offer,
-  pdf,
 } from "./model";
 import { articles } from "./articles";
 import { ContextualMentorshipCTA, MentorProfile, MentorshipPage, MentorshipSection, mentor } from "./mentorship";
@@ -43,6 +42,7 @@ export type Page = {
   modified?: string;
   hidden?: boolean;
   article?: boolean;
+  articleSources?: readonly { label: string; url: string }[];
   offer?: Offer;
 };
 const icons = [GraduationCap, Layers, BriefcaseBusiness],
@@ -583,11 +583,13 @@ export const pages: Page[] = [
       </>
     ),
   },
-  ...articles.map(({ title, path, description, sections }) => ({
+  ...articles.map(({ title, path, description, sections, sources }) => ({
     title,
     path,
     description,
+    searchTitle: path === pattern ? "NSET Syllabus 2027: Exam Pattern, PDF & Practice | LifeBeyondJEE" : undefined,
     article: true,
+    articleSources: sources,
     body: (
       <>
         <h1>{title}</h1>
@@ -623,17 +625,9 @@ export const pages: Page[] = [
             )}
             <h2>Official sources</h2>
             <div className="sources">
-              <a href={sst.officialInfoUrl}>
-                SST admissions <ExternalLink />
-              </a>
-              <a href={sst.officialFaqUrl}>
-                Scaler FAQs <ExternalLink />
-              </a>
-              {path === pattern && (
-                <a href={pdf}>
-                  2027 NSET guide (PDF) <ExternalLink />
-                </a>
-              )}
+              {sources.map(({ label, url }) => (
+                <a key={url} href={url}>{label} <ExternalLink /></a>
+              ))}
             </div>
             <p>
               <a href="/contact">Suggest a correction</a>

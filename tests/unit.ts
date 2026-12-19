@@ -13,6 +13,8 @@ import {
 } from "../src/model";
 import { pages } from "../src/pages";
 import { mentor, sessions } from "../src/mentorship";
+import { articles } from "../src/articles";
+import { pdf, pattern } from "../src/model";
 test("referral gates and expiry", () => {
   assert.ok(delta.courses);
   assert.equal(sst.code, "DEEP6F37");
@@ -156,4 +158,23 @@ test("mentorship links, booking prices, public resource and sitemap", () => {
     const body = readFileSync("dist" + (page.path === "/" ? "/index" : page.path) + ".html", "utf8");
     assert.doesNotMatch(body, /github\.com\/DeeKush\/LifeBeyondJEE/i);
   }
+});
+
+test("current guide facts, sources and practice material", () => {
+  for (const article of articles) {
+    const html = readFileSync("dist" + article.path + ".html", "utf8");
+    const graph = JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1])["@graph"];
+    assert.deepEqual(
+      graph.find((node: { "@type": string }) => node["@type"] === "Article").citation,
+      article.sources.map(source => source.url),
+    );
+    for (const source of article.sources)
+      assert.ok(html.includes('href="' + source.url + '"'), source.url);
+  }
+  const nset = readFileSync("dist" + pattern + ".html", "utf8");
+  assert.ok(nset.includes(pdf));
+  assert.match(nset, /90 minutes/);
+  assert.match(nset, /Mathematics<\/th><td>56<\/td>/);
+  assert.match(nset, /Logical Reasoning<\/th><td>44<\/td>/);
+  assert.equal((nset.match(/<summary>Show solution<\/summary>/g) || []).length, 6);
 });

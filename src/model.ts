@@ -92,6 +92,11 @@ export function state(
 export const [sst, delta, ssb] = offers;
 export const pdf =
   "https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/259/364/original/NSET_Guide_2027.pdf?1796966884";
+export const sstProgramme = "https://www.scaler.com/school-of-technology/";
+export const sstFees = sst.officialInfoUrl + "#fees";
+export const sstScholarships = sst.officialInfoUrl + "#scholarship";
+export const sstDegree = "https://www.scaler.com/school-of-technology/certification";
+export const sstCampus = "https://www.scaler.com/school-of-technology/campus-life/";
 export const admission = "/guides/scaler-nset-admission",
   pattern = "/guides/nset-syllabus-exam-pattern",
   registration = "/nset-registration-guide",
