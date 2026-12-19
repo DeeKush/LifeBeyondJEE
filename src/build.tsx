@@ -115,6 +115,9 @@ function Layout({ page: p }: { page: Page }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={p.description} />
+        {live && p.path === "/" && (
+          <meta name="msvalidate.01" content="6C2F368183F287C9DE12CEB0B7B8061E" />
+        )}
         <meta
           name="robots"
           content={live && !p.hidden ? "index,follow" : "noindex,follow"}
