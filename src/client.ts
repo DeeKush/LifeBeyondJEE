@@ -67,23 +67,44 @@ document.addEventListener("keydown", (e) => {
   }
 });
 $("header nav")?.addEventListener("click", () => toggle(false));
-$("#copy")?.addEventListener("click", async () => {
-  const code = $("code")!,
-    message = $("#feedback")!;
-  try {
-    await navigator.clipboard.writeText(code.innerText);
-    message.innerText = "Code copied";
-    track("referral_copy");
-  } catch {
-    code.focus();
-    const r = document.createRange();
-    r.selectNodeContents(code);
-    const s = getSelection();
-    s?.removeAllRanges();
-    s?.addRange(r);
-    message.innerText = "Code selected. Use Copy or press Ctrl/Cmd+C.";
-  }
-});
+for (const group of document.querySelectorAll<HTMLElement>(
+  "[data-copy-offer]",
+)) {
+  const button = group.querySelector("button")!;
+  const label = button.querySelector("span")!;
+  let reset: number | undefined;
+  button.addEventListener("click", async () => {
+    const code = group.querySelector("code")!,
+      message = group.querySelector<HTMLElement>(".copy-feedback")!;
+    window.clearTimeout(reset);
+    label.innerText = "Copy code";
+    message.innerText = "";
+    message.classList.remove("copied");
+    try {
+      await navigator.clipboard.writeText(code.innerText);
+      label.innerText = "Copied!";
+      message.classList.add("copied");
+      message.innerText = "Code copied";
+      reset = window.setTimeout(() => {
+        label.innerText = "Copy code";
+        message.innerText = "";
+      }, 2000);
+      track("referral_copy", {
+        offer_id: group.dataset.copyOffer!,
+        status: group.dataset.status!,
+        placement: offer ? "detail" : "homepage",
+      });
+    } catch {
+      code.focus();
+      const r = document.createRange();
+      r.selectNodeContents(code);
+      const s = getSelection();
+      s?.removeAllRanges();
+      s?.addRange(r);
+      message.innerText = "Code selected. Use Copy or press Ctrl/Cmd+C.";
+    }
+  });
+}
 const search = $<HTMLInputElement>("[type=search]"),
   filter = $<HTMLSelectElement>(".filters select");
 function match() {

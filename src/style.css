@@ -700,3 +700,70 @@ form small {
 .code-actions {
   margin: 16px 0;
 }
+.referral-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.referral-card .card {
+  border: 0;
+  padding: 18px 16px;
+  gap: 12px;
+}
+.referral-card .card:hover strong {
+  text-decoration: underline;
+}
+.referral-card .code-actions,
+.pending-code {
+  background: var(--tint);
+  margin: 0 14px 14px;
+  border-radius: 8px;
+  padding: 6px 6px 6px 14px;
+  gap: 6px;
+  justify-content: space-between;
+}
+.pending-code {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.referral-card button {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 9px 12px;
+  gap: 6px;
+}
+.referral-card code {
+  font-size: 20px;
+}
+.copy-feedback.copied {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.referral-card .copy-feedback:not(:empty):not(.copied) {
+  padding: 0 14px 14px;
+}
+.referral-terms {
+  margin-top: 12px;
+}
+@media (max-width: 1080px) {
+  .referral-card .code-actions,
+  .pending-code {
+    margin: 0 10px 10px;
+    padding-left: 10px;
+  }
+  .referral-card code {
+    font-size: 18px;
+  }
+  .referral-card button {
+    padding-inline: 9px;
+  }
+}

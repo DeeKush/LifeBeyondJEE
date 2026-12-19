@@ -69,11 +69,18 @@ test("static SEO, publication and internal links", () => {
     );
     assert.equal(html.match(/<h1>/g)?.length, 1);
     assert.ok(html.includes('rel="canonical" href="' + domain + p.path + '"'));
-    if (!p.offer || !showsCode(state(p.offer)))
+    if (p.path === "/") {
+      assert.equal(html.match(/data-copy-offer=/g)?.length, 2);
+      for (const o of [sst, delta]) {
+        assert.ok(html.includes('data-copy-offer="' + o.id + '"'));
+        assert.ok(html.includes(o.code!));
+      }
+      assert.ok(html.includes("Code pending"));
+    } else if (!p.offer || !showsCode(state(p.offer)))
       assert.ok(!html.includes("DEEP"));
     else {
       assert.ok(html.includes(p.offer.code!));
-      assert.ok(html.includes('id="copy"'));
+      assert.ok(html.includes('data-copy-offer="' + p.offer.id + '"'));
       assert.ok(
         html.includes(
           'href="' + (p.offer.referralUrl ?? p.offer.officialInfoUrl) + '"',

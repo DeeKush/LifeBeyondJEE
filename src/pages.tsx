@@ -75,6 +75,21 @@ function Guides({ home = false }) {
     </div>
   );
 }
+function CopyCode({ o }: { o: Offer }) {
+  const status = state(o);
+  if (!showsCode(status)) return null;
+  return (
+    <div data-copy-offer={o.id} data-status={status}>
+      <div className="actions code-actions">
+        <code tabIndex={0}>{o.code}</code>
+        <button type="button" aria-label={"Copy code for " + o.title}>
+          <Copy /> <span>Copy code</span>
+        </button>
+      </div>
+      <div role="status" className="copy-feedback" />
+    </div>
+  );
+}
 function Home() {
   return (
     <>
@@ -112,26 +127,32 @@ function Home() {
           {offers.map((o, i) => {
             const Icon = icons[i];
             return (
-              <a className={"card " + o.accent} key={o.id} href={"/" + o.slug}>
-                <span className="icon">
-                  <Icon />
-                </span>
-                <span>
-                  <strong>{o.title}</strong>
-                  <small>{o.summary}</small>
-                  <b>
-                    {showsCode(state(o))
-                      ? "View code"
-                      : o === ssb
-                        ? "Code pending"
-                        : "Check availability"}
-                  </b>
-                </span>
-                <ArrowRight />
-              </a>
+              <div className={"referral-card " + o.accent} key={o.id}>
+                <a className="card" href={"/" + o.slug}>
+                  <span className="icon">
+                    <Icon />
+                  </span>
+                  <span>
+                    <strong>{o.title}</strong>
+                    <small>{o.summary}</small>
+                  </span>
+                  <ArrowRight />
+                </a>
+                {showsCode(state(o)) ? (
+                  <CopyCode o={o} />
+                ) : (
+                  <div className="pending-code">
+                    {o === ssb ? "Code pending" : "Code unavailable"}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
+        <small className="referral-terms">
+          We may earn a <a href="/referral-disclosure">referral commission</a>.
+          Check eligibility and the final price before paying.
+        </small>
       </section>
       <section>
         <div className="row">
@@ -171,13 +192,7 @@ function OfferPage({ o }: { o: Offer }) {
           <strong>{o.provider}</strong>
           {published ? (
             <>
-              <div className="actions code-actions">
-                <code tabIndex={0}>{o.code}</code>
-                <button id="copy">
-                  <Copy /> Copy code
-                </button>
-              </div>
-              <div role="status" id="feedback" />
+              <CopyCode o={o} />
               <p>{o.conditions}</p>
               {status === "active" && (
                 <ol>

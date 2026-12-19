@@ -117,29 +117,39 @@ try {
     assert.equal(await page.innerText("output"), "");
   }
   for (const fail of [false, true]) {
-    await page.route("**/fixture", (route) =>
-      route.fulfill({
-        contentType: "text/html",
-        body: '<body data-path="/fixture"><code tabindex="0">TEST</code><button id="copy">Copy</button><div id="feedback"></div><script src="/client.js"></script></body>',
-      }),
-    );
-    await page.goto("/fixture");
+    await page.goto("/");
     await page.addScriptTag({
       content:
         "Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{if(" +
         fail +
-        "||s!=='TEST')throw Error()}}})",
+        ")throw Error();window.copied=s}}})",
     });
-    await page.click("#copy");
-    assert.match(
-      await page.innerText("#feedback"),
-      fail ? /selected/ : /copied/,
-    );
+    assert.equal(await page.locator("#referrals button").count(), 2);
+    for (const [id, expected] of [
+      ["sst-nset", "DEEP6F37"],
+      ["delta", "DEEP2894"],
+    ]) {
+      const group = page.locator('[data-copy-offer="' + id + '"]');
+      await group.locator("button").click();
+      assert.equal(new URL(page.url()).pathname, "/");
+      assert.equal(
+        await page.evaluate(
+          (f) =>
+            f ? getSelection()?.toString() : Reflect.get(window, "copied"),
+          fail,
+        ),
+        expected,
+      );
+      assert.match(
+        (await group.locator("[role=status]").textContent()) || "",
+        fail ? /selected/ : /copied/,
+      );
+    }
   }
   await page.goto("/ssb-ug-referral-code");
-  assert.equal(await page.locator("#copy").count(), 0);
+  assert.equal(await page.locator("[data-copy-offer] button").count(), 0);
   await page.goto("/delta-education-referral-code");
-  assert.equal(await page.locator("#copy").count(), 1);
+  assert.equal(await page.locator("[data-copy-offer] button").count(), 1);
   assert.equal(
     await page.locator("main .button").getAttribute("href"),
     "https://www.thedelta.co.in/r/DEEP2894",
