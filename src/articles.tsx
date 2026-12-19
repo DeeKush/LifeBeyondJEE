@@ -5,6 +5,7 @@ import {
   review,
   faq,
   sst,
+  delta,
   pdf,
 } from "./model";
 import type { ReactNode } from "react";
@@ -144,6 +145,9 @@ export const articles: {
           and five on reasoning sets. Try a full mock on day six. On day seven
           redo missed questions without looking at solutions. Scaler’s FAQ
           points registered applicants to the dashboard after slot selection.
+          If you need extra mock tests, compare{" "}
+          <a href={"/" + delta.slug}>Delta Education courses and referral savings</a>{" "}
+          with the practice material you already have.
         </p>,
       ],
     ],
@@ -167,7 +171,9 @@ export const articles: {
       [
         "At checkout",
         <p>
-          Check the applicant name, intake and amount on one screen. If a
+          Check the applicant name, intake and amount on one screen. If you use a{" "}
+          <a href={"/" + sst.slug}>Scaler NSET referral code</a>, confirm the
+          deduction before you pay. If a
           payment stalls, check your bank and dashboard before retrying. Save a
           private receipt. Never share an OTP with someone offering a discount.
         </p>,

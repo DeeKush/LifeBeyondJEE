@@ -24,7 +24,7 @@ const nav = [
 ];
 function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
-    title = p.title + " | LifeBeyondJEE",
+    title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
     image = domain + "/study.webp";
   const parent = p.article
     ? "/guides"

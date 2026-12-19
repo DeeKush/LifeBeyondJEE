@@ -36,6 +36,7 @@ import type { ReactNode } from "react";
 export type Page = {
   path: string;
   title: string;
+  searchTitle?: string;
   description: string;
   body: ReactNode;
   modified?: string;
@@ -492,6 +493,13 @@ function Tool({ fee }: { fee: boolean }) {
             ? "50% of ₹1,000 saves ₹500. You pay ₹500. Check taxes and eligibility with the provider."
             : "480 ÷ 600 × 100 = 80%. A percentile would compare your performance with other students."}
         </p>
+        {fee && (
+          <p>
+            Check the <a href={"/" + sst.slug}>Scaler NSET application fee</a>{" "}
+            or compare <a href={"/" + delta.slug}>Delta Education course fees</a>{" "}
+            before entering a discount.
+          </p>
+        )}
       </aside>
     </div>
   );
@@ -516,22 +524,23 @@ const simple = (
 export const pages: Page[] = [
   {
     path: "/",
-    title: "Beyond JEE – NSET guides, referral codes & student tools",
+    title: "Scaler NSET & Delta Education referral codes",
     description:
-      "Compare Scaler NSET and Delta Education referral codes, check 2027 eligibility and exam dates, and calculate fees with independent student guides.",
+      "Copy Scaler NSET and Delta Education referral codes, compare application and course fees, and check 2027 NSET eligibility with independent student guides.",
     body: <Home />,
   },
   ...offers.map((o) => ({
     path: "/" + o.slug,
     title: o.title + " referral code" + (o === sst ? " 2027" : ""),
+    searchTitle: showsCode(state(o)) && (o === sst || o === delta)
+      ? o === sst
+        ? `Scaler NSET Referral Code 2027 – ${o.discount}% Off | ${o.code}`
+        : `Delta Education Referral Code – ${money(o.discount!)} Off | ${o.code}`
+      : undefined,
     description: showsCode(state(o))
-      ? "Copy " +
-        o.title +
-        " referral code " +
-        o.code +
-        " for " +
-        benefit(o) +
-        ". Check eligibility and the final price before payment."
+      ? o === sst
+        ? `Copy Scaler NSET referral code ${o.code} for ${o.discount}% off eligible 2027 application fees. See where to enter it and confirm your total before paying.`
+        : `Copy ${o.title} referral code ${o.code} for ${benefit(o)}. Compare fees and check your discount at checkout.`
       : "Check " +
         o.summary +
         " referral status and official programme information.",
