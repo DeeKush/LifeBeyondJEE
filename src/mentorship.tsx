@@ -58,19 +58,21 @@ function BookingLink({ session, placement, label }: { session: Session; placemen
   );
 }
 
-export function MentorshipSection({ home = false }: { home?: boolean }) {
-  const placement = home ? "homepage" : "mentorship";
+export function MentorshipSection({ home = false, placement = home ? "homepage" : "mentorship" }: { home?: boolean; placement?: string }) {
+  const resourceHub = placement === "resource_hub";
+  const compact = home || resourceHub;
   return (
     <section id="mentoring-sessions" className="mentorship-section" data-mentorship-section={placement}>
       <div className="row">
-        <h2>{home ? "Need someone to talk to before deciding?" : "Choose your mentoring session"}</h2>
-        {home && <a href="/mentorship">About mentoring <ArrowRight /></a>}
+        <h2>{resourceHub ? "Optional personalised mentoring with Deepak Kushwaha" : home ? "Need someone to talk to before deciding?" : "Choose your mentoring session"}</h2>
+        {compact && <a href="/mentorship">About mentoring <ArrowRight /></a>}
       </div>
+      {resourceHub && <p>Choose a short one-to-one call with a current SST student if you need help making a study plan, preparing for interviews or deciding whether SST suits you.</p>}
       <div className="grid mentorship-grid">
         {sessions.map((session) => (
           <div key={session.id} className={`mentorship-card mentoring-${session.theme}`}
             data-mentorship-service={session.id} data-service-price={session.price} data-placement={placement}>
-            {!home && <img src={session.image} alt="" width="640" height="390" loading="lazy" />}
+            {!compact && <img src={session.image} alt="" width="640" height="390" loading="lazy" />}
             <div className="mentorship-card-body">
               {session.featured && <p className="mentorship-feature">Featured NSET session</p>}
               <h3>{session.title}</h3>

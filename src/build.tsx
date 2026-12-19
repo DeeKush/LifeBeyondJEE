@@ -13,6 +13,7 @@ import { pages, type Page } from "./pages";
 import { domain, state, sst, delta } from "./model";
 import tokens from "./design-tokens.json";
 import { mentor, sessions, mentorshipFAQs } from "./mentorship";
+import { resourceGroups, resourceHubPath } from "./resources";
 // Editorial dates are independent of build time and offer rechecks.
 const modified = (p: Page) => p.modified ?? "2026-12-19";
 const live = process.env.VERCEL_ENV === "production";
@@ -28,7 +29,7 @@ function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
     title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
     image = domain + (p.path === "/mentorship" ? "/mentorship-nset.webp" : "/study.webp");
-  const parent = p.article
+  const parent = p.article || p.resourceCollection
     ? "/guides"
     : p.path.startsWith("/tools/")
       ? "/tools"
@@ -97,7 +98,19 @@ function Layout({ page: p }: { page: Page }) {
         inLanguage: "en-IN",
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
         ...(p.article ? { mainEntity: { "@id": url + "#article" } } : {}),
+        ...(p.resourceCollection ? { mainEntity: { "@id": url + "#resources" } } : {}),
       },
+      ...(p.resourceCollection ? [{
+        "@id": url + "#resources",
+        "@type": "ItemList",
+        name: "Free NSET 2027 preparation resources",
+        itemListElement: resourceGroups.flatMap(group => group.items).map((resource, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: resource.title,
+          url: resource.href.startsWith("/") ? domain + resource.href : resource.href,
+        })),
+      }] : []),
       ...(p.path !== "/"
         ? [
             {
@@ -264,6 +277,7 @@ function Layout({ page: p }: { page: Page }) {
             <div>
               <a href="/about">About</a>
               <a href="/mentorship">Mentorship</a>
+              <a href={resourceHubPath}>Free NSET resources</a>
               <a href="/contact">Contact & corrections</a>
               <a href={mentor.portfolio} data-mentorship-event="mentor_portfolio_click" data-placement="footer">Built by Deepak Kushwaha</a>
             </div>

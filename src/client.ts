@@ -55,6 +55,18 @@ if (path !== "/404") track("page_view");
 if (offer) track("offer_view");
 if (article) track("guide_view", { slug: path! });
 if (path === "/mentorship") track("mentorship_page_visit", { placement: "mentorship" });
+if (path === "/nset-preparation-resources")
+  track("resource_hub_view", { placement: "resource_hub" });
+for (const solution of document.querySelectorAll<HTMLDetailsElement>("[data-resource-solution]")) {
+  solution.addEventListener("toggle", () => {
+    if (solution.open)
+      track("resource_solution_open", {
+        resource_id: solution.dataset.resourceSolution!,
+        resource_category: "practice-questions",
+        placement: "resource_hub",
+      });
+  });
+}
 function mentorshipProperties(element: HTMLElement) {
   const { serviceId, servicePrice, placement } = element.dataset;
   return {
@@ -84,6 +96,16 @@ if ("IntersectionObserver" in window) {
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a");
   if (!a) return;
+  if (a.dataset.resourceId) {
+    track("resource_open", {
+      resource_id: a.dataset.resourceId,
+      resource_category: a.dataset.resourceCategory!,
+      resource_kind: a.dataset.resourceKind!,
+      placement: "resource_hub",
+      destination_host: a.hostname,
+    });
+    return;
+  }
   if (a.dataset.mentorshipEvent) {
     track(a.dataset.mentorshipEvent, mentorshipProperties(a));
     return;
@@ -97,7 +119,11 @@ document.addEventListener("click", (e) => {
         : "official_source_click",
       {
         destination_host: a.hostname,
-        placement: a.closest("footer") ? "footer" : "content",
+        placement: a.dataset.placement ?? (a.closest("footer") ? "footer" : "content"),
+        ...(a.dataset.referralOffer ? {
+          offer_id: a.dataset.referralOffer,
+          status: a.dataset.referralStatus!,
+        } : {}),
       },
     );
 });
@@ -141,7 +167,7 @@ for (const group of document.querySelectorAll<HTMLElement>(
       track("referral_copy", {
         offer_id: group.dataset.copyOffer!,
         status: group.dataset.status!,
-        placement: offer ? "detail" : "homepage",
+        placement: group.dataset.copyPlacement ?? (offer ? "detail" : "homepage"),
       });
     } catch {
       code.focus();

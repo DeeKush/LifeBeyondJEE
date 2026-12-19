@@ -32,6 +32,7 @@ import {
 } from "./model";
 import { articles } from "./articles";
 import { ContextualMentorshipCTA, MentorProfile, MentorshipPage, MentorshipSection, mentor } from "./mentorship";
+import { ResourceHub, resourceHubPath } from "./resources";
 import type { ReactNode } from "react";
 export type Page = {
   path: string;
@@ -43,6 +44,7 @@ export type Page = {
   hidden?: boolean;
   article?: boolean;
   articleSources?: readonly { label: string; url: string }[];
+  resourceCollection?: boolean;
   offer?: Offer;
 };
 const icons = [GraduationCap, Layers, BriefcaseBusiness],
@@ -95,11 +97,11 @@ function Guides({ home = false }) {
     </div>
   );
 }
-function CopyCode({ o }: { o: Offer }) {
+function CopyCode({ o, placement }: { o: Offer; placement?: string }) {
   const status = state(o);
   if (!showsCode(status)) return null;
   return (
-    <div data-copy-offer={o.id} data-status={status}>
+    <div data-copy-offer={o.id} data-status={status} data-copy-placement={placement}>
       <div className="actions code-actions">
         <code tabIndex={0}>{o.code}</code>
         <button type="button" aria-label={"Copy code for " + o.title}>
@@ -186,6 +188,7 @@ function Home() {
           </a>
         </div>
         <Guides home />
+        <p><a href={resourceHubPath}>Explore free NSET preparation resources <ArrowRight /></a></p>
       </section>
       <MentorshipSection home />
       <section className="note">
@@ -418,10 +421,13 @@ function OfferPage({ o }: { o: Offer }) {
           Calculate fee savings <ArrowRight />
         </a>
         {!business && (
-          <a href={prep ? pattern : admission}>
-            {prep ? "NSET syllabus and practice" : "NSET admission guide"}{" "}
-            <ArrowRight />
-          </a>
+          <>
+            <a href={prep ? pattern : admission}>
+              {prep ? "NSET syllabus and practice" : "NSET admission guide"}{" "}
+              <ArrowRight />
+            </a>
+            <a href={resourceHubPath}>Free NSET preparation resources <ArrowRight /></a>
+          </>
         )}
         <a href="/contact">Report a correction</a>
       </aside>
@@ -563,6 +569,11 @@ export const pages: Page[] = [
     body: (
       <>
         <h1>Admission guides</h1>
+        <div className="note">
+          <h2>Free NSET preparation resources</h2>
+          <p>Find verified videos, worked examples, the official PDF and interview resources by topic.</p>
+          <a href={resourceHubPath}>Open the NSET resource hub <ArrowRight /></a>
+        </div>
         <div className="actions filters">
           <input
             type="search"
@@ -605,6 +616,7 @@ export const pages: Page[] = [
             ))}
             {path === pattern && (
               <p>
+                Browse the <a href={resourceHubPath}>free NSET preparation resource hub</a> for topic-wise videos and practice material.{" "}
                 Need help choosing between mock tests and lessons? Compare{" "}
                 <a href={"/" + delta.slug}>
                   Delta course fees and self-study options
@@ -619,6 +631,7 @@ export const pages: Page[] = [
                 <a href={faq}>NSET FAQ</a>.
               </p>
             )}
+            {(path === registration || path === faq) && <p>Find <a href={resourceHubPath}>free NSET study resources</a> for mathematics, reasoning and interview preparation.</p>}
             <ContextualMentorshipCTA placement={path.slice(1)} insights={path === review} />
             {path === review && (
               <p className="fine">Student perspective from the LifeBeyondJEE team. <a href="/about#deepak-kushwaha">Meet founder Deepak Kushwaha</a>.</p>
@@ -652,6 +665,14 @@ export const pages: Page[] = [
       </>
     ),
   })),
+  {
+    path: resourceHubPath,
+    title: "NSET 2027 preparation resources",
+    searchTitle: "Free NSET 2027 Preparation Resources | LifeBeyondJEE",
+    description: "Free NSET 2027 resources by topic: mathematics, logical reasoning, practice questions, official preparation PDF, exam strategy and interview videos.",
+    resourceCollection: true,
+    body: <ResourceHub copyDelta={<CopyCode o={delta} placement="resource_hub" />} />,
+  },
   {
     path: "/tools",
     title: "Student tools for marks percentages and fee savings",

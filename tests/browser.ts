@@ -82,7 +82,7 @@ try {
     }
     if (thumbs.length)
       await sharp({
-        create: { width: 1200, height: 1850, channels: 3, background: "white" },
+        create: { width: 1200, height: Math.ceil(pages.length / 4) * 370, channels: 3, background: "white" },
       })
         .composite(thumbs)
         .png()
@@ -203,6 +203,22 @@ try {
   });
   assert.ok(mentorshipEvents.some(event => event[1] === "mentorship_page_visit"));
   assert.ok(!mentorshipEvents.some(event => event[1] === "referral_outbound_click"));
+  await page.goto("/nset-preparation-resources");
+  assert.equal(await page.locator("[data-copy-offer]").count(), 1);
+  await page.addScriptTag({content: "Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.qaCopied=s}});document.addEventListener('click',e=>{if(e.target.closest('a')) e.preventDefault()})"});
+  await page.locator('[data-resource-id="Zryrco_IrsA"]').click();
+  await page.locator('[data-resource-solution="direction-sense"] summary').click();
+  assert.ok(await page.locator('[data-resource-solution="direction-sense"]').getAttribute("open") !== null);
+  await page.locator('[data-copy-offer="delta"] button').click();
+  assert.equal(await page.evaluate(() => Reflect.get(window,"qaCopied")), "DEEP2894");
+  await page.locator('[data-referral-offer="delta"]').click();
+  await page.locator('[data-mentorship-event="mentorship_book_click"][data-service-id="nset-guidance"]').click();
+  const hubEvents = await page.evaluate(() => Array.from(Reflect.get(window,"dataLayer"), (item: IArguments) => Array.from(item)));
+  for(const name of ["resource_hub_view", "resource_open", "resource_solution_open", "referral_copy", "referral_outbound_click", "mentorship_book_click"]) {
+    const matching = hubEvents.filter(event => event[1] === name);
+    assert.equal(matching.length,1,name);
+    assert.equal((matching[0][2] as { placement: string }).placement,"resource_hub",name);
+  }
   console.log("Interactions passed");
   assert.deepEqual(issues, []);
 } finally {

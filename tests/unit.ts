@@ -15,6 +15,7 @@ import { pages } from "../src/pages";
 import { mentor, sessions } from "../src/mentorship";
 import { articles } from "../src/articles";
 import { pdf, pattern } from "../src/model";
+import { resourceGroups, resourceHubPath } from "../src/resources";
 test("referral gates and expiry", () => {
   assert.ok(delta.courses);
   assert.equal(sst.code, "DEEP6F37");
@@ -79,6 +80,10 @@ test("static SEO, publication and internal links", () => {
         assert.ok(html.includes(o.code!));
       }
       assert.ok(html.includes("Code pending"));
+    } else if (p.path === resourceHubPath) {
+      assert.ok(html.includes(delta.code!));
+      assert.ok(!html.includes(sst.code!));
+      assert.equal(html.match(/data-copy-offer=/g)?.length, 1);
     } else if (!p.offer || !showsCode(state(p.offer)))
       assert.ok(!html.includes("DEEP"));
     else {
@@ -177,4 +182,30 @@ test("current guide facts, sources and practice material", () => {
   assert.match(nset, /Mathematics<\/th><td>56<\/td>/);
   assert.match(nset, /Logical Reasoning<\/th><td>44<\/td>/);
   assert.equal((nset.match(/<summary>Show solution<\/summary>/g) || []).length, 6);
+});
+
+test("free resource hub, attribution, sponsored conversion paths and schema", () => {
+  const html = readFileSync("dist" + resourceHubPath + ".html", "utf8");
+  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
+  assert.ok(sitemap.includes(domain + resourceHubPath));
+  const graph = JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1])["@graph"];
+  const items = resourceGroups.flatMap(group => group.items);
+  assert.equal(graph.find((node: { "@type": string }) => node["@type"] === "ItemList").itemListElement.length, items.length);
+  for (const group of resourceGroups) {
+    assert.ok(html.includes('id="' + group.id + '"'));
+    for (const resource of group.items) {
+      assert.ok(html.includes('data-resource-id="' + resource.id + '"'));
+      assert.ok(html.includes('href="' + resource.href + '"'));
+      assert.ok(html.includes(resource.creator));
+      if (resource.kind === "video") {
+        assert.ok(resource.duration && resource.year && resource.context);
+      }
+    }
+  }
+  assert.match(html, /rel="sponsored noopener" data-referral-offer="delta"/);
+  assert.ok(html.includes(delta.referralUrl!));
+  assert.match(html, /₹500 off eligible Delta courses/);
+  for (const session of sessions) assert.ok(html.includes(session.bookingUrl));
+  assert.doesNotMatch(html, /<form|<iframe/);
+  assert.ok(html.indexOf('id="interviews"') < html.indexOf('id="delta-support"'));
 });
