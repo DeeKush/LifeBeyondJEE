@@ -722,7 +722,7 @@ export const pages: Page[] = [
                 <Eligibility />
               </>
             )}
-            {path === registration && <Checklist />}
+            {path === registration && <><p>Before committing to a college, estimate tuition, accommodation and other expenses with the <a href="/tools/college-cost-calculator">college cost calculator</a>.</p><Checklist /></>}
             {[admission, review].includes(path) && (
               <p>
                 Compare your estimated{" "}
@@ -846,16 +846,24 @@ export const pages: Page[] = [
       ? "/tools/college-roi-calculator"
       : "/tools/college-cost-calculator",
     title: roi ? "College ROI calculator" : "College cost calculator",
+    searchTitle: roi
+      ? "Free College ROI Calculator India | Compare Education Pathways"
+      : "Free College Cost Calculator India | Tuition, Hostel & SST Fees",
+    modified: "2026-12-20",
     description: roi
-      ? "Compare education pathways using your own cost and earnings assumptions."
-      : "Estimate college tuition, living expenses and refundable deposits.",
+      ? "Compare college costs, take-home earnings, job-search time and break-even with a free, private education ROI calculator in INR."
+      : "Estimate the total cost of college in India, including tuition, hostel, mess and one-time fees. Try editable SST fee presets and scholarship assumptions.",
     body: (
       <>
         <h1>{roi ? "College ROI calculator" : "College cost calculator"}</h1>
+        <p className="lead">{roi ? "Compare two education pathways using your own costs, take-home earnings and living expenses." : "Plan tuition, accommodation, scholarships and additional college expenses in Indian rupees."}</p>
         <CollegeTool roi={roi} />
-        <p>
+        <section className="note">
+          <h2>Continue planning your college decision</h2>
+          <p>{roi ? <>Start with the <a href="/tools/college-cost-calculator">college cost calculator</a> to estimate the investment for each pathway.</> : <>Use your estimate in the <a href="/tools/college-roi-calculator">college ROI calculator</a> to compare education pathways and model break-even.</>}</p>
+          <p>For SST-specific context, read the <a href={review}>Scaler student review</a>, <a href={admission}>2027 admissions guide</a> and <a href="/tools/fee-savings-calculator">application fee savings calculator</a>.</p>
           <a href="/tools">All student tools</a>
-        </p>
+        </section>
       </>
     ),
   })),
