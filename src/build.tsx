@@ -115,6 +115,8 @@ function Layout({ page: p }: { page: Page }) {
         description: p.description,
         isPartOf: site,
         inLanguage: "en-IN",
+        ...(p.offer === delta ? { dateModified: modified(p), citation: ["https://www.thedelta.co.in/refer", delta.officialInfoUrl] } : {}),
+        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl] } : {}),
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
         ...((p.path.startsWith("/tools/") && !p.toolPending)
           ? { mainEntity: { "@id": url + "#calculator" } }
@@ -429,7 +431,7 @@ write(
 );
 write(
   "robots.txt",
-  "User-agent: *\nAllow: /\nSitemap: " + domain + "/sitemap.xml\n",
+  "# Public search crawlers may fetch indexable educational pages.\nUser-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: ChatGPT-User\nAllow: /\n\nSitemap: " + domain + "/sitemap.xml\n",
 );
 console.log(
   "Built",

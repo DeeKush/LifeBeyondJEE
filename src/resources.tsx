@@ -498,6 +498,17 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
           </a>
         </div>
       </section>
+      <section className="note" id="how-to-prepare-for-nset">
+        <h2>How to prepare for Scaler NSET 2027</h2>
+        <p>Start with the <a href={pdf}>official NSET preparation guide</a> and take a timed diagnostic covering mathematics and logical reasoning. Spend the next study sessions correcting mistakes, then attempt a fresh timed paper. Practise explaining each solution aloud for interview preparation. LifeBeyondJEE's free lesson library, study planner and interview exercises are available without registration.</p>
+        <h3>Try a short original diagnostic</h3>
+        <p>These are independent practice exercises, not official NSET questions. Try each before opening the explanation.</p>
+        <details><summary>Mathematics: A price increases by 20% and then decreases by 20%. What is the net percentage change?</summary><p>Start with ₹100. The first change gives ₹120, and the second gives ₹96. The net change is a 4% decrease because the two percentages use different bases.</p></details>
+        <details><summary>Mathematics: Two fair six-sided dice are rolled. What is the probability that their sum is 9?</summary><p>There are 36 equally likely ordered outcomes. The four favourable outcomes are (3,6), (4,5), (5,4), and (6,3). The probability is 4/36 = 1/9.</p></details>
+        <details><summary>Logical reasoning: All coders in a club are students. Some students play chess. Must any coder play chess?</summary><p>No. The chess-playing students could all be outside the coder subgroup. Draw two sets within the student group to see why the overlap is not guaranteed.</p></details>
+        <p>Record which errors came from concepts, arithmetic or interpretation. Use the <a href="#mathematics">mathematics library</a>, <a href="#logical-reasoning">reasoning resources</a> and <a href="#interview-practice">interview practice</a> to address those gaps.</p>
+        <p>If free practice reveals a need for structured instruction or individual feedback, compare the <a href={"/" + delta.slug}>Delta Education NSET preparation courses and DEEP2894 referral eligibility</a>. The founder's listed benefit is ₹500 off eligible courses, subject to checkout verification. We may earn a commission when a referral qualifies.</p>
+      </section>
       <StudyPlanner />
       <ResourceFilters topics={resourceGroups} />
       <nav className="resource-jump" aria-label="Resource topics">

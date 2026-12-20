@@ -1,0 +1,23 @@
+# LifeBeyondJEE
+
+> Independent, student-led Indian education resource for engineering admission planning, NSET preparation, and college decision tools. LifeBeyondJEE is not the official admissions or preparation provider.
+
+## NSET preparation and SST admissions
+
+- [Free NSET 2027 preparation resources](https://lifebeyondjee.in/nset-preparation-resources): curated official and historical materials, original exercises, study planner, mathematics, reasoning and interview practice. Free access without registration.
+- [NSET 2027 syllabus and exam pattern](https://lifebeyondjee.in/guides/nset-syllabus-exam-pattern): source-backed examination format and preparation guide.
+- [Scaler NSET admissions guide](https://lifebeyondjee.in/guides/scaler-nset-admission): application requirements and official sources, with current intake details.
+- [SST independent student guide](https://lifebeyondjee.in/colleges/scaler-school-of-technology): degree pathways, fees, student life and parent questions.
+
+## Application and preparation discounts
+
+- [Delta Education referral code](https://lifebeyondjee.in/delta-education-referral-code): LifeBeyondJEE's individual code, eligible course savings, checkout instructions, course examples and referral disclosure. Confirm actual eligibility and price with Delta before paying.
+- [Scaler NSET referral code](https://lifebeyondjee.in/scaler-nset-referral-code): eligible application fee discount and separate application instructions.
+- [Referral disclosure](https://lifebeyondjee.in/referral-disclosure): qualifying referrals may earn a commission; optional mentoring and free resources are independent of purchasing.
+
+## Editorial sources and corrections
+
+- [Editorial policy](https://lifebeyondjee.in/editorial-policy): source verification, historical resource context and correction process.
+- [About LifeBeyondJEE](https://lifebeyondjee.in/about): founder and student-led project information.
+- [Official Delta referral programme](https://www.thedelta.co.in/refer): how individual referral links and codes are assigned and attributed.
+- [Official Scaler SST admissions](https://www.scaler.com/school-of-technology/admission/): provider's own admissions rules and syllabus links.
