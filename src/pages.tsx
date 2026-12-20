@@ -599,10 +599,12 @@ const simple = (
   title: string,
   description: string,
   body: ReactNode,
+  modified?: string,
 ): Page => ({
   path,
   title,
   description,
+  modified,
   body: (
     <article className="reading">
       <h1>{title}</h1>
@@ -631,7 +633,7 @@ export const pages: Page[] = [
     description: showsCode(state(o))
       ? o === sst
         ? `Copy Scaler NSET referral code ${o.code} for ${o.discount}% off eligible 2027 application fees. See where to enter it and confirm your total before paying.`
-        : `Use Delta Education referral code ${o.code} for ₹500 off eligible Elevate, Achiever or Elite courses. Compare NSET preparation fees and features before enrolling.`
+        : `Use Delta Education referral code ${o.code} for ₹500 off eligible Elevate, Achiever or Elite courses. Compare NSET prep course prices and features.`
       : "Check " +
         o.summary +
         " referral status and official programme information.",
@@ -877,8 +879,8 @@ export const pages: Page[] = [
       : "/tools/college-cost-calculator",
     title: roi ? "College ROI calculator" : "College cost calculator",
     searchTitle: roi
-      ? "Free College ROI Calculator India | Compare Education Pathways"
-      : "Free College Cost Calculator India | Tuition, Hostel & SST Fees",
+      ? "College ROI Calculator India | Compare Study Pathways"
+      : "College Cost Calculator India | Tuition, Hostel & SST Fees",
     modified: "2026-12-20",
     description: roi
       ? "Compare college costs, take-home earnings, job-search time and break-even with a free, private education ROI calculator in INR."
@@ -988,7 +990,7 @@ export const pages: Page[] = [
   simple(
     "/referral-disclosure",
     "Referral disclosure",
-    "LifeBeyondJEE may earn a commission when a provider accepts a qualifying referral.",
+    "Learn how LifeBeyondJEE referral commissions work, what students save on eligible purchases and how to check offers before paying.",
     <>
       <p>
         Copying a code or following a link doesn’t establish a completed
@@ -998,6 +1000,10 @@ export const pages: Page[] = [
       <p>
         Based on Delta referral programme terms supplied by our founder on 20 December 2026, eligible course purchases provide ₹500 off for the student. LifeBeyondJEE may receive ₹300 for Elevate, ₹500 for Achiever or ₹750 for Elite. Rates can change.
       </p>
+      <h2>Check the amount you will pay</h2>
+      <p>The student's savings and the referrer's commission are separate amounts. For Scaler NSET, a learner referral reduction applies to the eligible application fee. Tuition scholarships have separate rules. For Delta Education, check the price and the course features before purchasing. Our <a href="/tools/fee-savings-calculator">fee savings calculator</a> can help you compare the displayed amounts.</p>
+      <h2>How we select resources</h2>
+      <p>We publish free preparation resources alongside optional paid services. Our <a href="/editorial-policy">editorial policy</a> explains how we evaluate sources. You can use the <a href={resourceHubPath}>NSET resource hub</a> without a code, purchase or mentorship booking.</p>
       <p>
         You can go straight to{" "}
         <a href={sst.officialInfoUrl}>Scaler admissions</a> or{" "}
@@ -1005,6 +1011,7 @@ export const pages: Page[] = [
         and using our tools is free.
       </p>
     </>,
+    "2026-12-20",
   ),
   simple(
     "/editorial-policy",
@@ -1017,6 +1024,10 @@ export const pages: Page[] = [
         describe when we read the material. A dashboard example alone cannot
         establish a live checkout benefit.
       </p>
+      <h2>Student experience and exam preparation</h2>
+      <p>We distinguish personal experiences from official admission rules. Historical recordings in our <a href={resourceHubPath}>preparation resource hub</a> retain their original creator attribution and may reflect an earlier exam format. Check the <a href={pattern}>current syllabus and exam pattern</a> for the latest official guide. Original practice questions are educational examples.</p>
+      <h2>Paid services and referrals</h2>
+      <p>We consider free materials first. When we discuss a paid preparation course, we distinguish the course's stated features from the founder's own experience. Our <a href="/referral-disclosure">referral disclosure</a> explains the potential financial interest, and our <a href="/mentorship">mentorship page</a> identifies independent student guidance. Admissions decisions and official application support remain with the institution.</p>
       <h2>Corrections</h2>
       <p>
         <a href="/contact">Send a source and the affected page</a>. We compare
@@ -1026,6 +1037,7 @@ export const pages: Page[] = [
       </p>
       <a href="/referral-disclosure">How referrals support this site</a>
     </>,
+    "2026-12-20",
   ),
   {
     ...simple(
