@@ -220,12 +220,50 @@ const form = $<HTMLFormElement>("form[data-fee]");
 if (form) {
   const out = $("output")!,
     kind = $<HTMLSelectElement>("form select");
+  const updateResult = () => {
+    try {
+      out.innerText = calculate(
+        form.dataset.fee === "true",
+        kind?.value === "fixed",
+        $<HTMLInputElement>("#a")!.valueAsNumber,
+        $<HTMLInputElement>("#b")!.valueAsNumber,
+      );
+    } catch {
+      out.innerText = "";
+    }
+  };
   form.oninput = () => {
     out.innerText = "";
     if (kind)
       $("#second")!.innerText =
         kind.value === "fixed" ? "Discount (₹)" : "Discount (%)";
+    if (form.dataset.fee === "true") updateResult();
   };
+  for (const b of form.querySelectorAll<HTMLButtonElement>("[data-fee-preset]"))
+    b.onclick = () => {
+      if (!kind) return;
+      const scaler = b.dataset.feePreset === "scaler";
+      kind.value = scaler ? "percent" : "fixed";
+      $<HTMLInputElement>("#a")!.value = scaler ? "1000" : "2999";
+      $<HTMLInputElement>("#b")!.value = scaler ? "50" : "500";
+      $("#second")!.innerText = scaler ? "Discount (%)" : "Discount (₹)";
+      updateResult();
+    };
+  const feeCopy = form.querySelector<HTMLButtonElement>("[data-fee-copy]");
+  if (feeCopy)
+    feeCopy.onclick = async () => {
+      const status = form.querySelector<HTMLElement>("[data-fee-status]")!;
+      if (!out.innerText) {
+        status.textContent = "Enter a valid fee and discount first.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(out.innerText);
+        status.textContent = "Result copied";
+      } catch {
+        status.textContent = "Select the result to copy manually.";
+      }
+    };
   form.onreset = () => {
     out.innerText = "";
     if (kind) $("#second")!.innerText = "Discount (%)";

@@ -219,6 +219,7 @@ function Home() {
       <AdmissionTimeline />
       <OfficialHelp />
       <MentorshipSection home />
+      <Share />
       <section className="note">
         <h2>From a student at SST</h2>
         <p>
@@ -524,6 +525,20 @@ function Tool({ fee }: { fee: boolean }) {
           </button>
         </div>
         <output aria-live="polite" />
+        {fee && (
+          <div className="actions">
+            <button type="button" data-fee-preset="scaler">
+              Scaler example
+            </button>
+            <button type="button" data-fee-preset="delta">
+              Delta example
+            </button>
+            <button type="button" data-fee-copy>
+              Copy result
+            </button>
+            <span role="status" data-fee-status />
+          </div>
+        )}
         <small>Calculated on your device. Inputs aren’t saved or sent.</small>
       </form>
       <aside>
@@ -707,6 +722,14 @@ export const pages: Page[] = [
               </>
             )}
             {path === registration && <Checklist />}
+            {[admission, review].includes(path) && (
+              <p>
+                Compare your estimated{" "}
+                <a href="/tools/college-cost-calculator">college costs</a> and{" "}
+                <a href="/tools/college-roi-calculator">education pathways</a>{" "}
+                using your own assumptions.
+              </p>
+            )}
             {[admission, registration, faq].includes(path) && <OfficialHelp />}
             <Share />
             <ContextualMentorshipCTA
@@ -735,12 +758,14 @@ export const pages: Page[] = [
             </p>
           </article>
           <aside>
-            <h2>On this page</h2>
-            {sections.map(([heading], i) => (
-              <a key={heading} href={"#part-" + i}>
-                {heading}
-              </a>
-            ))}
+            <details open className="guide-toc">
+              <summary>On this page</summary>
+              {sections.map(([heading], i) => (
+                <a key={heading} href={"#part-" + i}>
+                  {heading}
+                </a>
+              ))}
+            </details>
             <h2>Related reading</h2>
             <a href={path === admission ? registration : admission}>
               {path === admission

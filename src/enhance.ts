@@ -268,6 +268,54 @@ export function initInteractive(track: Track) {
         };
     });
     controls.addEventListener("input", render);
+    const topicLinks = all<HTMLAnchorElement>(".resource-jump a");
+    const groups = all(".resource-group");
+    const updateTopic = () => {
+      const current = groups
+        .filter((g) => g.getBoundingClientRect().top < 180)
+        .at(-1);
+      topicLinks.forEach((a) =>
+        a.hash === "#" + current?.id
+          ? a.setAttribute("aria-current", "location")
+          : a.removeAttribute("aria-current"),
+      );
+    };
+    addEventListener("scroll", updateTopic, { passive: true });
+    updateTopic();
+    for (const group of groups) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "heading-copy";
+      button.textContent = "Copy topic link";
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      button.onclick = () =>
+        void copy(location.origin + location.pathname + "#" + group.id, status);
+      group.querySelector("h2")?.after(button, status);
+    }
+    const resume = document.createElement("p");
+    controls.append(resume);
+    const updateResume = () => {
+      resume.replaceChildren();
+      const next = items.find(
+        (item) =>
+          !done.has(
+            item.querySelector<HTMLAnchorElement>("[data-resource-id]")!.dataset
+              .resourceId!,
+          ),
+      );
+      if (!next) {
+        resume.textContent = "All listed resources marked complete.";
+        return;
+      }
+      const link = next.querySelector<HTMLAnchorElement>("[data-resource-id]")!;
+      const target = document.createElement("a");
+      target.href = "#" + next.closest(".resource-group")?.id;
+      target.textContent = "Continue: " + link.textContent;
+      resume.append(target);
+    };
+    controls.addEventListener("click", () => setTimeout(updateResume, 0));
+    updateResume();
     render();
   }
   const delta = document.querySelector<HTMLSelectElement>(
@@ -593,6 +641,11 @@ export function initInteractive(track: Track) {
   if (article) {
     const sections = all("article section[id]", article);
     const articleBody = article.querySelector("article")!;
+    const toc = article.querySelector<HTMLDetailsElement>(".guide-toc");
+    if (toc && matchMedia("(max-width: 740px)").matches) {
+      toc.open = false;
+      article.before(toc);
+    }
     const duration = document.createElement("p");
     duration.className = "fine";
     duration.textContent =
