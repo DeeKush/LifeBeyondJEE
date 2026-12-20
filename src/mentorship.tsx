@@ -68,7 +68,7 @@ function BookingLink({
       data-service-id={session.id}
       data-service-price={session.price}
       data-placement={placement}
-      aria-label={label ?? `Book ${session.title} — ${priceLabel(session)}`}
+      aria-label={label ?? `Book on Topmate — ${session.title} — ${priceLabel(session)}`}
     >
       {label ?? "Book on Topmate"} <ArrowRight />
     </a>

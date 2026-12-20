@@ -580,13 +580,7 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
         </section>
       ))}
       <section className="note">
-        <h2>Official historical foundation course archive</h2>
-        <p>
-          Scaler�s earlier Batch 2 resource hub lists mathematics and reasoning
-          sessions, workbooks and past practice material. The archive may
-          require dashboard access or permission for individual files. Use it as
-          supplementary practice and check the current 2027 syllabus.
-        </p>
+        <h2>Official historical foundation course archive</h2><p>Individual public documents and recording file listings from Scaler’s 2024 foundation archive are grouped above. Historical practice supplements the current 2027 syllabus. Recording playback and actual runtime were not verified.</p>
         <a href="https://www.scaler.com/event/nset-foundation-course-resource-hub-batch-2/">
           Open Scaler�s foundation course archive
         </a>
