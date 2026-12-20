@@ -17,7 +17,7 @@ export const server = createServer((req, res) => {
   const url = new URL(req.url!, "http://localhost");
   const clean = url.pathname.replace(/\/+$/, "").replace(/\.html$/, "") || "/";
   const path =
-    config.redirects.find((r) => !r.source.includes(":") && r.source === clean)
+    config.redirects.find((r) => !("has" in r) && !r.source.includes(":") && r.source === clean)
       ?.destination || clean;
   if (
     path !== url.pathname &&

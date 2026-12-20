@@ -4,6 +4,12 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "lifebeyondjee.vercel.app" }],
+      "destination": "https://lifebeyondjee.in/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
