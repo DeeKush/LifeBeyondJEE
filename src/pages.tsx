@@ -473,14 +473,14 @@ const tools = [
   {
     path: "/tools/percentage-calculator",
     title: "Marks percentage calculator",
-    description: "Convert marks obtained into a percentage of total marks.",
+    description: "Calculate marks percentage from obtained and total marks, with a free private calculator and worked examples for students.",
     Icon: Calculator,
   },
   {
     path: "/tools/fee-savings-calculator",
     title: "Fee savings calculator",
     description:
-      "Compare a fixed or percentage discount with the original fee.",
+      "Calculate fee savings and the final payable amount in INR using a fixed or percentage discount. Includes Scaler NSET and Delta examples.",
     Icon: IndianRupee,
   },
 ];
@@ -555,6 +555,9 @@ function Tool({ fee }: { fee: boolean }) {
             ? "50% of ₹1,000 saves ₹500. You pay ₹500. Check taxes and eligibility with the provider."
             : "480 ÷ 600 × 100 = 80%. A percentile would compare your performance with other students."}
         </p>
+        <h3>{fee ? "What to check before payment" : "Using percentage for eligibility"}</h3>
+        <p>{fee ? "Use the provider’s original fee and select the type of discount shown at checkout. Do not combine a fixed amount and percentage unless the provider explicitly allows both. The calculated payable amount excludes unlisted taxes or charges." : "Enter obtained marks and the maximum marks for the same set of subjects. For a combined percentage with different subject maximums, add the obtained marks and maximum marks first, then calculate. Follow the institution’s definition of eligible subjects."}</p>
+        {!fee && <p>For NSET-specific requirements, see the <a href={admission}>Scaler NSET admission and eligibility guide</a>.</p>}
         {fee && (
           <p>
             Check the <a href={"/" + sst.slug}>Scaler NSET application fee</a>{" "}
@@ -633,11 +636,12 @@ export const pages: Page[] = [
   {
     path: "/guides",
     title: "NSET admission guides, exam preparation and SST student life",
+    searchTitle: "NSET 2027 Admission & Preparation Guides | LifeBeyondJEE",
     description:
       "Explore NSET registration, exam preparation and student perspectives on SST.",
     body: (
       <>
-        <h1>Admission guides</h1>
+        <h1>Admission guides</h1><p className="lead">Find the right next step for Scaler NSET 2027, from checking eligibility to planning preparation and comparing the real costs of college.</p><section className="note"><h2>Where to start</h2><p>If you are applying, read the <a href={admission}>admission guide</a> and <a href={registration}>registration checklist</a> before booking your test. If you are preparing, read the <a href={pattern}>syllabus and exam pattern</a> and practice with the free resources below. Parents comparing programmes can use the <a href="/tools/college-cost-calculator">college cost calculator</a> and read the <a href={review}>SST student review</a>.</p><p>Published dates and eligibility can change. Follow the official sources linked from each guide before making an application or payment.</p></section>
         <div className="note">
           <h2>Free NSET preparation resources</h2>
           <p>
@@ -674,8 +678,8 @@ export const pages: Page[] = [
     description,
     searchTitle:
       path === pattern
-        ? "NSET Syllabus 2027: Exam Pattern, PDF & Practice | LifeBeyondJEE"
-        : undefined,
+        ? "NSET Syllabus 2027: Exam Pattern & PDF | LifeBeyondJEE"
+        : path === admission ? "Scaler NSET 2027: Registration, Eligibility & Dates" : undefined,
     article: true,
     articleSources: sources,
     body: (
@@ -795,10 +799,11 @@ export const pages: Page[] = [
   {
     path: "/tools",
     title: "Student tools for marks percentages and fee savings",
-    description: "Free, private calculators for marks and application fees.",
+    searchTitle: "Free Student Calculators: Fees, Marks & College ROI",
+    description: "Free private student calculators for marks percentage, application fee savings, college costs and education ROI. No account required.",
     body: (
       <>
-        <h1>Student tools</h1>
+        <h1>Student tools</h1><section className="note"><h2>Choose the calculator for your decision</h2><p>Use marks percentage to convert exam marks into a percentage, or fee savings to check the amount payable after a discount. If you are comparing colleges, start with total tuition and living costs, then use the ROI calculator to compare different study durations and take-home earnings assumptions.</p><p>All calculations run locally in your browser. College cost and ROI estimates are planning examples. Confirm actual fees, scholarship eligibility and programme details with the institution.</p></section>
         <p className="lead">Check your marks or plan an application budget.</p>
         {[
           ...tools,
@@ -870,7 +875,7 @@ export const pages: Page[] = [
   simple(
     "/about",
     "About LifeBeyondJEE",
-    "An independent student guide to the choices that come after Class 12.",
+    "Meet LifeBeyondJEE, an independent student-led platform for NSET preparation, admission guides, college cost planning and optional mentoring after Class 12.",
     <>
       <MentorProfile placement="about" />
       <h2>Why we started</h2>
@@ -931,12 +936,12 @@ export const pages: Page[] = [
   simple(
     "/privacy",
     "Privacy",
-    "You can use these guides and calculators without creating an account.",
+    "Learn how LifeBeyondJEE handles private calculator inputs, local study progress, analytics, referral links and external mentorship bookings.",
     <>
       <h2>What stays on your device</h2>
       <p>
         Calculator inputs and searches stay in your browser. Copying a code uses
-        your clipboard. We don’t process applications or payments.
+        your clipboard. Study checklists and saved resources use local browser storage. You can optionally remember financial calculator inputs on your device, and transferring a cost estimate uses session storage. We don’t process applications or payments.
       </p>
       <h2>Traffic measurement</h2>
       <p>
