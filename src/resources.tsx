@@ -1,3 +1,4 @@
+import { StudyPlanner, CommunityCTA } from "./content-v2";
 import archiveResources from "./archive-resources.json";
 import {
   ResourceFilters,
@@ -497,6 +498,7 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
           </a>
         </div>
       </section>
+      <StudyPlanner />
       <ResourceFilters topics={resourceGroups} />
       <nav className="resource-jump" aria-label="Resource topics">
         {resourceGroups.map((group) => (
@@ -599,6 +601,7 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
       <DeltaFinder />
       <DeltaOption copyDelta={copyDelta} />
       <OfficialHelp />
+      <CommunityCTA />
       <Share />
       <MentorshipSection placement="resource_hub" />
       <section className="note resource-editorial">

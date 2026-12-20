@@ -108,32 +108,26 @@ try {
     );
     await page.fill("#a", fee ? "1000" : "480");
     await page.fill("#b", fee ? "50" : "600");
-    await page.click("form button");
-    assert.match(await page.innerText("output"), fee ? /500 saved/ : /80.00%/);
+    await page.locator("#calculator button").first().click();
+    assert.match(await page.locator("#calculator output").innerText(), fee ? /500 saved/ : /80.00%/);
     const events = await page.evaluate(() =>
       JSON.stringify(Reflect.get(window, "dataLayer")),
     );
     assert.equal(events.match(/tool_complete/g)?.length, 1);
     assert.doesNotMatch(events, /hidden|480|1000/);
-    await page.click("[type=reset]");
-    assert.equal(await page.innerText("output"), "");
+    await page.locator("#calculator [type=reset]").click();
+    assert.equal(await page.locator("#calculator output").innerText(), "");
   }
   for (const fail of [false, true]) {
-    await page.goto("/");
-    await page.addScriptTag({
-      content:
-        "Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{if(" +
-        fail +
-        ")throw Error();window.copied=s}}})",
-    });
-    assert.equal(await page.locator("#referrals button").count(), 2);
-    for (const [id, expected] of [
-      ["sst-nset", "DEEP6F37"],
-      ["delta", "DEEP2894"],
+    for (const [id, expected, url] of [
+      ["sst-nset", "DEEP6F37", "/scaler-nset-referral-code"],
+      ["delta", "DEEP2894", "/delta-education-referral-code"],
     ]) {
+      await page.goto(url);
+      await page.addScriptTag({content:"Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{if("+fail+")throw Error();window.copied=s}}})"});
       const group = page.locator('[data-copy-offer="' + id + '"]');
       await group.locator("button").click();
-      assert.equal(new URL(page.url()).pathname, "/");
+      assert.equal(new URL(page.url()).pathname, url);
       assert.equal(
         await page.evaluate(
           (f) =>
@@ -219,6 +213,29 @@ try {
     assert.equal(matching.length,1,name);
     assert.equal((matching[0][2] as { placement: string }).placement,"resource_hub",name);
   }
+  await page.goto("/");
+  assert.equal(await page.locator("[data-copy-offer]").count(), 0);
+  await page.locator("[data-v2-search]").fill("college cost");
+  assert.ok(await page.locator("[data-home-results] a:visible").count() > 0);
+  await page.locator("[data-v2-search]").press("Escape");
+  assert.ok(await page.locator("[data-home-results]").isHidden());
+  await page.goto("/tools/jee-main-marks-calculator");
+  for (const [i,c,w] of [[0,18,3],[1,15,4],[2,12,3]]) {
+    await page.locator(`input[name=correct${i}]`).fill(String(c));
+    await page.locator(`input[name=wrong${i}]`).fill(String(w));
+  }
+  assert.match(await page.locator("[data-jee-result]").innerText(), /170 \/ 300/);
+  await page.locator("input[name=wrong0]").fill("9");
+  assert.match(await page.locator("[data-jee-result]").innerText(), /up to 25/);
+  await page.goto("/nset-preparation-resources");
+  await page.locator("[data-plan-form] button").first().click();
+  assert.equal(await page.locator("[data-plan-tasks] input").count(),3);
+  await page.locator("[data-plan-tasks] input").first().check();
+  assert.match(await page.locator("[data-plan-status]").innerText(),/1 of 3/);
+  await page.reload();
+  assert.match(await page.locator("[data-plan-status]").innerText(),/1 of 3/);
+  await page.locator("[data-plan-form] [type=reset]").click();
+  assert.equal(await page.locator("[data-plan-tasks] input").count(),0);
   console.log("Interactions passed");
   assert.deepEqual(issues, []);
 } finally {

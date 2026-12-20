@@ -19,29 +19,29 @@ const modified = (p: Page) => p.modified ?? "2026-12-19";
 const live = process.env.VERCEL_ENV === "production";
 const ga = process.env.VITE_GA_MEASUREMENT_ID || "G-8VY2KCD5JP";
 const nav = [
-  ["/#referrals", "Referrals"],
-  ["/guides", "Guides"],
+  ["/colleges", "Colleges"],
+  ["/exams", "Exams"],
+  ["/guides", "Resources"],
   ["/tools", "Tools"],
-  ["/mentorship", "Mentorship"],
+  ["/community", "Community"],
   ["/about", "About"],
 ];
 function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
     title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
     image =
-      domain +
-      (p.path === "/mentorship" ? "/mentorship-nset.webp" : "/study.webp");
+      domain + "/logo-icon.png";
   const parent =
     p.article || p.resourceCollection
       ? "/guides"
       : p.path.startsWith("/tools/")
         ? "/tools"
         : p.offer
-          ? "/#referrals"
+          ? "/application-discounts"
           : "";
   const trail = [
     ["/", "Home"],
-    ...nav.filter(([href]) => href === parent),
+    ...([...nav, ["/application-discounts", "Application discounts"]].filter(([href]) => href === parent)),
     [p.path, p.title],
   ];
   const publisher = { "@id": domain + "/#organization" };
@@ -117,7 +117,7 @@ function Layout({ page: p }: { page: Page }) {
         isPartOf: site,
         inLanguage: "en-IN",
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
-        ...(p.path.startsWith("/tools/")
+        ...((p.path.startsWith("/tools/") && !p.toolPending)
           ? { mainEntity: { "@id": url + "#calculator" } }
           : {}),
         ...(p.article ? { mainEntity: { "@id": url + "#article" } } : {}),
@@ -125,7 +125,7 @@ function Layout({ page: p }: { page: Page }) {
           ? { mainEntity: { "@id": url + "#resources" } }
           : {}),
       },
-      ...(p.path.startsWith("/tools/")
+      ...((p.path.startsWith("/tools/") && !p.toolPending)
         ? [
             {
               "@id": url + "#calculator",
@@ -214,11 +214,11 @@ function Layout({ page: p }: { page: Page }) {
         <meta property="og:locale" content="en_IN" />
         <meta
           property="og:image:width"
-          content={p.path === "/mentorship" ? "640" : "1080"}
+          content="512"
         />
         <meta
           property="og:image:height"
-          content={p.path === "/mentorship" ? "390" : "720"}
+          content="512"
         />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={p.description} />
@@ -231,9 +231,7 @@ function Layout({ page: p }: { page: Page }) {
         <meta
           property="og:image:alt"
           content={
-            p.path === "/mentorship"
-              ? "NSET 2027 preparation and interview guidance"
-              : "A student’s study desk and application checklist"
+            "LifeBeyondJEE logo"
           }
         />
         <meta name="twitter:card" content="summary_large_image" />
@@ -348,7 +346,10 @@ function Layout({ page: p }: { page: Page }) {
             </div>
             <div>
               <a href="/editorial-policy">Editorial policy</a>
+              <a href="/application-discounts">Application discounts</a>
               <a href="/referral-disclosure">Referral disclosure</a>
+              <a href="/community">Community</a>
+              <a href="https://www.reddit.com/r/LifeBeyondJEE/">Reddit</a>
               <a href="/privacy">Privacy</a>
             </div>
             <div>

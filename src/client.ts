@@ -1,4 +1,5 @@
 import { initInteractive } from "./enhance";
+import { initContentV2 } from "./content-v2-client";
 import { calculate } from "./math";
 const $ = <T extends HTMLElement = HTMLElement>(q: string) =>
   document.querySelector<T>(q);
@@ -285,3 +286,4 @@ if (form) {
 }
 
 initInteractive(track);
+initContentV2(track);

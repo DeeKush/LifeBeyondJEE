@@ -18,7 +18,6 @@ export const sessions = [
     duration: 10,
     bookingUrl: "https://topmate.io/deepakkushwaha/2468340",
     theme: "quick",
-    image: "/mentorship-quick.webp",
     featured: false,
   },
   {
@@ -30,7 +29,6 @@ export const sessions = [
     duration: 20,
     bookingUrl: "https://topmate.io/deepakkushwaha/2468355",
     theme: "nset",
-    image: "/mentorship-nset.webp",
     featured: true,
   },
   {
@@ -42,7 +40,6 @@ export const sessions = [
     duration: 30,
     bookingUrl: "https://topmate.io/deepakkushwaha/2468370",
     theme: "sst",
-    image: "/mentorship-sst.webp",
     featured: false,
   },
 ] as const;
@@ -120,15 +117,6 @@ export function MentorshipSection({
             data-service-price={session.price}
             data-placement={placement}
           >
-            {!compact && (
-              <img
-                src={session.image}
-                alt=""
-                width="640"
-                height="390"
-                loading="lazy"
-              />
-            )}
             <div className="mentorship-card-body">
               {session.featured && (
                 <p className="mentorship-feature">Featured NSET session</p>

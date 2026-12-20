@@ -39,20 +39,17 @@
         {
           "name": "Elevate",
           "standardPrice": 2999,
-          "discountedPrice": 2499,
-          "referrerCommission": 300
+          "discountedPrice": 2499
         },
         {
           "name": "Achiever",
           "standardPrice": 5999,
-          "discountedPrice": 5499,
-          "referrerCommission": 500
+          "discountedPrice": 5499
         },
         {
           "name": "Elite",
           "standardPrice": 7999,
-          "discountedPrice": 7499,
-          "referrerCommission": 750
+          "discountedPrice": 7499
         }
       ],
       "accent": "blue",

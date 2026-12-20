@@ -74,12 +74,8 @@ test("static SEO, publication and internal links", () => {
     assert.equal(html.match(/<h1>/g)?.length, 1);
     assert.ok(html.includes('rel="canonical" href="' + domain + p.path + '"'));
     if (p.path === "/") {
-      assert.equal(html.match(/data-copy-offer=/g)?.length, 2);
-      for (const o of [sst, delta]) {
-        assert.ok(html.includes('data-copy-offer="' + o.id + '"'));
-        assert.ok(html.includes(o.code!));
-      }
-      assert.ok(html.includes("Code pending"));
+      assert.doesNotMatch(html, /data-copy-offer=|DEEP6F37|DEEP2894|Code pending/);
+      assert.match(html, /data-v2-search/);
     } else if (p.path === resourceHubPath) {
       assert.ok(html.includes(delta.code!));
       assert.ok(!html.includes(sst.code!));
@@ -110,8 +106,8 @@ test("static SEO, publication and internal links", () => {
 
 test("discounts and crawlable linked metadata", () => {
   const home = readFileSync("dist/index.html", "utf8");
-  assert.match(home, /50% off the Scaler NSET application fee/);
-  assert.match(home, /₹500 off eligible Delta courses/);
+  assert.doesNotMatch(home, /data-copy-offer=|50% off the Scaler NSET application fee|₹500 off eligible Delta courses/);
+  assert.match(home, /application-discounts/);
   assert.doesNotMatch(home, /data-copy-offer="ssb-ug"/);
   const robots = readFileSync("dist/robots.txt", "utf8");
   assert.ok(
@@ -206,7 +202,8 @@ test("free resource hub, attribution, sponsored conversion paths and schema", ()
   assert.ok(html.includes(delta.referralUrl!));
   assert.match(html, /₹500 off eligible Delta courses/);
   for (const session of sessions) assert.ok(html.includes(session.bookingUrl));
-  assert.doesNotMatch(html, /<form|<iframe/);
+  assert.doesNotMatch(html, /<iframe|type="email"|type="password"/);
+  assert.match(html, /data-plan-form/);
   assert.ok(html.indexOf('id="interviews"') < html.indexOf('id="delta-support"'));
 });
 import { collegeCost, collegeRoi, eligibility } from "../src/journey";
@@ -237,4 +234,18 @@ test("ROI zero investment and delayed income",()=>{
   const result=collegeRoi({cost:0,tuitionPortion:0,scholarship:0,years:2,annual:120000,growth:0,search:12,expenses:5000,horizon:5,alternativeCost:0,alternativeYears:1,alternativeAnnual:0,alternativeGrowth:0,alternativeSearch:0,alternativeExpenses:0});
   assert.equal(result.final.primary,60000);
   assert.equal(result.comparative,null);
+});
+
+import { jeeMarks, percentage } from "../src/exam-tools";
+test("JEE marks and extra percentage edge cases", () => {
+  assert.equal(jeeMarks([{correct:18,wrong:3},{correct:15,wrong:4},{correct:12,wrong:3}]).total,170);
+  assert.equal(jeeMarks(Array(3).fill({correct:0,wrong:25})).total,-75);
+  assert.throws(()=>jeeMarks(Array(3).fill({correct:20,wrong:8})));
+  assert.throws(()=>jeeMarks(Array(3).fill({correct:1.5,wrong:0})));
+  assert.equal(percentage("marks",489,500),97.8);
+  assert.equal(percentage("change",100,80),-20);
+  assert.equal(percentage("of",25,200),50);
+  assert.equal(percentage("target",60,500),300);
+  assert.throws(()=>percentage("marks",1,0));
+  assert.throws(()=>percentage("change",0,1));
 });

@@ -1,5 +1,4 @@
 import {
-  JourneyLinks,
   AdmissionTimeline,
   Eligibility,
   OfficialHelp,
@@ -12,9 +11,6 @@ import {
 import {
   ArrowRight,
   ArrowUpRight,
-  GraduationCap,
-  Layers,
-  BriefcaseBusiness,
   BookOpen,
   NotebookPen,
   ListChecks,
@@ -47,11 +43,11 @@ import {
   ContextualMentorshipCTA,
   MentorProfile,
   MentorshipPage,
-  MentorshipSection,
   mentor,
 } from "./mentorship";
 import { ResourceHub, resourceHubPath } from "./resources";
 import type { ReactNode } from "react";
+import { ContentHome, ToolsHub, PercentagePlus, v2Pages } from "./content-v2";
 export type Page = {
   path: string;
   title: string;
@@ -63,10 +59,10 @@ export type Page = {
   article?: boolean;
   articleSources?: readonly { label: string; url: string }[];
   resourceCollection?: boolean;
+  toolPending?: boolean;
   offer?: Offer;
 };
-const icons = [GraduationCap, Layers, BriefcaseBusiness],
-  bookIcons = [BookOpen, NotebookPen, ListChecks, School, MessagesSquare];
+const bookIcons = [BookOpen, NotebookPen, ListChecks, School, MessagesSquare];
 export const date = (
   <time dateTime={asOf}>
     {new Date(asOf).toLocaleDateString("en-GB", {
@@ -134,107 +130,6 @@ function CopyCode({ o, placement }: { o: Offer; placement?: string }) {
     </div>
   );
 }
-function Home() {
-  return (
-    <>
-      <section className="hero">
-        <div>
-          <h1>
-            Explore your options <span>beyond JEE.</span>
-          </h1>
-          <p>
-            Student-led admission guides, exam prep resources and referral codes
-            for your next step after Class 12.
-          </p>
-          <div className="actions">
-            <a className="button" href="#referrals">
-              Explore referral codes <ArrowRight />
-            </a>
-            <a className="button outline" href="/guides">
-              Read guides
-            </a>
-          </div>
-        </div>
-        <img
-          src="/study.webp"
-          srcSet="/study-small.webp 540w, /study.webp 1080w"
-          sizes="(max-width: 740px) 90vw, 538px"
-          width="1080"
-          height="720"
-          fetchPriority="high"
-          alt="Study plan with a checklist to explore options, check fees and apply"
-        />
-      </section>
-      <JourneyLinks />
-      <section id="referrals">
-        <h2>Referral codes</h2>
-        <div className="grid">
-          {offers.map((o, i) => {
-            const Icon = icons[i];
-            return (
-              <div className={"referral-card " + o.accent} key={o.id}>
-                <a className="card" href={"/" + o.slug}>
-                  <span className="icon">
-                    <Icon />
-                  </span>
-                  <span>
-                    <strong>{o.title}</strong>
-                    <small>{o.summary}</small>
-                  </span>
-                  <ArrowRight />
-                </a>
-                {showsCode(state(o)) ? (
-                  <div>
-                    <p className="benefit">{benefit(o)}</p>
-                    <CopyCode o={o} />
-                  </div>
-                ) : (
-                  <div className="pending-code">
-                    {o === ssb ? "Code pending" : "Code unavailable"}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <small className="referral-terms">
-          We may earn a <a href="/referral-disclosure">referral commission</a>.
-          Scaler’s discount applies to eligible learner referrals. Confirm the
-          final price with each provider before paying.
-        </small>
-      </section>
-      <section>
-        <div className="row">
-          <h2>Latest guides</h2>
-          <a href="/guides">
-            All guides <ArrowRight />
-          </a>
-        </div>
-        <Guides home />
-        <p>
-          <a href={resourceHubPath}>
-            Explore free NSET preparation resources <ArrowRight />
-          </a>
-        </p>
-      </section>
-      <AdmissionTimeline />
-      <OfficialHelp />
-      <MentorshipSection home />
-      <Share />
-      <section className="note">
-        <h2>From a student at SST</h2>
-        <p>
-          LifeBeyondJEE began with questions about applying to Scaler School of
-          Technology. Our student notes cover the things a form can’t tell you,
-          like what daily life on campus feels like.
-        </p>
-        <a href="/about">
-          About LifeBeyondJEE <ArrowRight />
-        </a>
-      </section>
-    </>
-  );
-}
 function OfferPage({ o }: { o: Offer }) {
   const status = state(o),
     published = showsCode(status),
@@ -251,6 +146,7 @@ function OfferPage({ o }: { o: Offer }) {
           {published ? (
             <>
               <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application or chosen course. {prep ? "Open the referral link and check the ₹500 discount on eligible courses in the order summary." : "Scaler's official learner referral policy offers eligible applicants ₹500 off the ₹1,000 NSET application fee (50%)."}</p>
+              {o === sst && <div className="discount-paper"><s>{money(o.standardFee!)}</s><span>{o.discount}% eligible referral reduction</span><strong>{money(o.illustrativePayable!)}</strong><small>Example payable amount. Confirm at checkout.</small></div>}
               <CopyCode o={o} />
               <p>
                 <strong>{benefit(o)}</strong>
@@ -331,7 +227,6 @@ function OfferPage({ o }: { o: Offer }) {
                   <th>Course</th>
                   <th>Base fee</th>
                   <th>Example total after referral</th>
-                  <th>Referrer commission</th>
                 </tr>
               </thead>
               <tbody>
@@ -340,12 +235,11 @@ function OfferPage({ o }: { o: Offer }) {
                     <th>{c.name}</th>
                     <td>{money(c.standardPrice)}</td>
                     <td>{money(c.discountedPrice)}</td>
-                    <td>{money(c.referrerCommission)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="fine">The programme terms currently list a ₹500 discount for the referred student on each eligible course. LifeBeyondJEE may earn ₹300, ₹500 or ₹750 depending on the course purchased. Commission rates at the time of purchase determine actual earnings.</p>
+            <p className="fine">The owner-supplied programme terms list ₹500 off eligible courses. LifeBeyondJEE may earn a referral commission. Confirm the discount and terms at checkout.</p>
             <h2>Which Delta course fits your preparation?</h2>
             <p>
               Delta describes Elevate as interview practice, Achiever as mock
@@ -616,10 +510,12 @@ const simple = (
 export const pages: Page[] = [
   {
     path: "/",
-    title: "Scaler NSET & Delta Education referral codes",
+    title: "LifeBeyondJEE | Explore colleges, exams and student tools",
+    searchTitle: "LifeBeyondJEE | Colleges, Exams & Student Tools",
     description:
-      "Copy Scaler NSET and Delta Education referral codes, compare application and course fees, and check 2027 NSET eligibility with independent student guides.",
-    body: <Home />,
+      "Explore engineering colleges, JEE Main 2027 and NSET preparation, free student tools, admission guides and independent student experiences.",
+    modified: "2026-12-20",
+    body: <ContentHome />,
   },
   ...offers.map((o) => ({
     path: "/" + o.slug,
@@ -828,38 +724,7 @@ export const pages: Page[] = [
     title: "Student tools for marks percentages and fee savings",
     searchTitle: "Free Student Calculators: Fees, Marks & College ROI",
     description: "Free private student calculators for marks percentage, application fee savings, college costs and education ROI. No account required.",
-    body: (
-      <>
-        <h1>Student tools</h1><section className="note"><h2>Choose the calculator for your decision</h2><p>Use marks percentage to convert exam marks into a percentage, or fee savings to check the amount payable after a discount. If you are comparing colleges, start with total tuition and living costs, then use the ROI calculator to compare different study durations and take-home earnings assumptions.</p><p>All calculations run locally in your browser. College cost and ROI estimates are planning examples. Confirm actual fees, scholarship eligibility and programme details with the institution.</p></section>
-        <p className="lead">Check your marks or plan an application budget.</p>
-        {[
-          ...tools,
-          {
-            path: "/tools/college-cost-calculator",
-            title: "College cost calculator",
-            description: "Estimate total study and living costs.",
-            Icon: Calculator,
-          },
-          {
-            path: "/tools/college-roi-calculator",
-            title: "College ROI calculator",
-            description: "Compare education pathways with your assumptions.",
-            Icon: IndianRupee,
-          },
-        ].map(({ path, title, description, Icon }) => (
-          <a key={path} className="card tool" href={path}>
-            <span className="icon">
-              <Icon />
-            </span>
-            <span>
-              <strong>{title}</strong>
-              <small>{description}</small>
-            </span>
-            <ArrowRight />
-          </a>
-        ))}
-      </>
-    ),
+    body: <ToolsHub />,
   },
   ...tools.map(({ path, title, description }, i) => ({
     path,
@@ -870,6 +735,7 @@ export const pages: Page[] = [
         <h1>{title}</h1>
         <p className="lead">{description}</p>
         <Tool fee={!!i} />
+        {!i && <PercentagePlus />}
       </>
     ),
   })),
@@ -998,7 +864,7 @@ export const pages: Page[] = [
         benefit applies. Always check the final total before payment.
       </p>
       <p>
-        Based on Delta referral programme terms supplied by our founder on 20 December 2026, eligible course purchases provide ₹500 off for the student. LifeBeyondJEE may receive ₹300 for Elevate, ₹500 for Achiever or ₹750 for Elite. Rates can change.
+        Based on Delta referral programme terms supplied by our founder on 20 December 2026, eligible course purchases provide ₹500 off for the student. LifeBeyondJEE may earn a commission on qualifying purchases. Rates and eligibility can change.
       </p>
       <h2>Check the amount you will pay</h2>
       <p>The student's savings and the referrer's commission are separate amounts. For Scaler NSET, a learner referral reduction applies to the eligible application fee. Tuition scholarships have separate rules. For Delta Education, check the price and the course features before purchasing. Our <a href="/tools/fee-savings-calculator">fee savings calculator</a> can help you compare the displayed amounts.</p>
@@ -1039,6 +905,7 @@ export const pages: Page[] = [
     </>,
     "2026-12-20",
   ),
+  ...v2Pages,
   {
     ...simple(
       "/404",
