@@ -35,7 +35,7 @@ export const sessions = [
   },
   {
     id: "sst-insights",
-    title: "Scaler School of Technology — Honest Student Insights",
+    title: "Scaler School of Technology (Honest Student Insights)",
     description:
       "Discuss academics, fees, scholarships, hostel life, degree-related questions and college selection. Parents are welcome.",
     price: 99,
@@ -68,7 +68,7 @@ function BookingLink({
       data-service-id={session.id}
       data-service-price={session.price}
       data-placement={placement}
-      aria-label={label ?? `Book on Topmate — ${session.title} — ${priceLabel(session)}`}
+      aria-label={label ?? `Book on Topmate · ${session.title} · ${priceLabel(session)}`}
     >
       {label ?? "Book on Topmate"} <ArrowRight />
     </a>
@@ -183,7 +183,7 @@ export function ContextualMentorshipCTA({
           <BookingLink
             session={session}
             placement={placement}
-            label={`${insights ? "Talk to an SST student" : "Get NSET guidance"} — ${priceLabel(session)}`}
+            label={`${insights ? "Talk to an SST student" : "Get NSET guidance"} · ${priceLabel(session)}`}
           />
           <a href="/mentorship">Explore mentorship</a>
         </div>

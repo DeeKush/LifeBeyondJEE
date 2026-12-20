@@ -436,7 +436,7 @@ function DeltaOption({ copyDelta }: { copyDelta: ReactNode }) {
             >
               Compare courses on Delta <ArrowRight />
             </a>
-            <a href={"/" + delta.slug}>See referral details</a>
+            <a href={"/" + delta.slug}>Delta Education referral code and fees</a>
           </div>
         </div>
       )}

@@ -58,7 +58,7 @@ export const articles: {
             you can explain in detail.
           </li>
           <li>
-            Review the <a href={"/" + sst.slug}>application fee</a> and save
+            Review the <a href={"/" + sst.slug}>NSET application fee and Scaler referral code</a> and save
             your payment confirmation.
           </li>
           <li>
@@ -208,15 +208,15 @@ export const articles: {
         <>
           <p>Use this adaptable seven-day plan if you have a week left. It is our suggested study routine, based on the guide's advice to build accuracy, practise both sections and work under time limits.</p>
           <ol>
-            <li><strong>Day 1 — diagnose.</strong> Try mixed maths and reasoning problems, then log mistakes as concept, calculation, reading or timing errors.</li>
-            <li><strong>Day 2 — algebra and numbers.</strong> Review equations, progressions, graphs and remainders. Redo missed problems.</li>
-            <li><strong>Day 3 — geometry and counting.</strong> Practise areas, coordinates, probability and counting; finish with mixed arithmetic.</li>
-            <li><strong>Day 4 — deduction.</strong> Work through arrangements, relations, directions and statement-based questions.</li>
-            <li><strong>Day 5 — data and patterns.</strong> Read tables and graphs; practise codes and rate problems.</li>
-            <li><strong>Day 6 — timed mock.</strong> Simulate a 90-minute session. An example split is 45 minutes maths, 35 reasoning, and 10 review if the interface permits. Adjust from your results.</li>
-            <li><strong>Day 7 — review and readiness.</strong> Retry missed items without looking at solutions. Confirm your device, connection, test slot and instructions.</li>
+            <li><strong>Day 1. Diagnose.</strong> Try mixed maths and reasoning problems, then log mistakes as concept, calculation, reading or timing errors.</li>
+            <li><strong>Day 2. Algebra and numbers.</strong> Review equations, progressions, graphs and remainders. Redo missed problems.</li>
+            <li><strong>Day 3. Geometry and counting.</strong> Practise areas, coordinates, probability and counting; finish with mixed arithmetic.</li>
+            <li><strong>Day 4. Deduction.</strong> Work through arrangements, relations, directions and statement-based questions.</li>
+            <li><strong>Day 5. Data and patterns.</strong> Read tables and graphs; practise codes and rate problems.</li>
+            <li><strong>Day 6. Timed mock.</strong> Simulate a 90-minute session. An example split is 45 minutes maths, 35 reasoning, and 10 review if the interface permits. Adjust from your results.</li>
+            <li><strong>Day 7. Review and readiness.</strong> Retry missed items without looking at solutions. Confirm your device, connection, test slot and instructions.</li>
           </ol>
-          <p>Scaler's FAQ says registered applicants receive preparation material and a sample paper in the applicant workflow. Use that first. Compare <a href={"/" + delta.slug}>Delta Education courses and referral savings</a> if you want extra practice support.</p>
+          <p>Scaler's FAQ says registered applicants receive preparation material and a sample paper in the applicant workflow. Use that first. Compare <a href={"/" + delta.slug}>Delta Education referral code and course fees</a> if you want extra practice support.</p>
         </>,
       ],
       [

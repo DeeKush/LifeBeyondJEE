@@ -249,6 +249,7 @@ function OfferPage({ o }: { o: Offer }) {
           <strong>{o.provider}</strong>
           {published ? (
             <>
+              <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application or chosen course. {prep ? "Open the referral link and check the ₹500 discount on eligible courses in the order summary." : "Scaler's official learner referral policy offers eligible applicants 50% off the ₹1,000 NSET application fee."}</p>
               <CopyCode o={o} />
               <p>
                 <strong>{benefit(o)}</strong>
@@ -320,9 +321,8 @@ function OfferPage({ o }: { o: Offer }) {
             <h2>Compare Delta course fees</h2>
             <p>
               <a href={delta.officialInfoUrl}>Delta Education</a> lists these
-              course fees as of {date}. The referral totals use the{" "}
-              {money(o.discount!)} reduction shown in the referral dashboard.
-              Confirm the deduction at checkout before enrolling.
+              course fees, rechecked on 20 December 2026. The example totals use the{" "}
+              {money(o.discount!)} owner-provided referral reduction. The public course pages establish the listed prices. Confirm your eligibility and actual deduction at checkout before enrolling.
             </p>
             <table>
               <thead>
@@ -374,7 +374,10 @@ function OfferPage({ o }: { o: Offer }) {
               for eligible Scaler learner referrals. That would leave{" "}
               {money(o.illustrativePayable!)} to pay. This example does not
               confirm that a particular code will work.
+              The public fee and learner referral policy were rechecked on 20 December 2026.
             </p>
+            <h3>January 2027 intake</h3>
+            <p>The official application deadline is 9 January 2027 at 11:59 pm IST, and the NSET date is 10 January. Review the <a href={admission}>current admission requirements</a> before starting the application.</p>
           </>
         )}
         {!business && (
@@ -410,6 +413,16 @@ function OfferPage({ o }: { o: Offer }) {
           </>
         )}
         <h2>Common questions</h2>
+        {!business && <>
+          <details>
+            <summary>{prep ? "Where do I enter the Delta Education referral code?" : "Where do I enter the Scaler NSET referral code?"}</summary>
+            <p>{prep ? "Open the Delta referral URL, choose your course, and check the order summary. If a referral input is offered, enter DEEP2894. Confirm the final payable amount before completing payment." : "Open the official Scaler admissions portal and follow the application steps. If a learner referral input is shown, enter DEEP6F37 and review the application fee before paying. If the field is missing, ask SST admissions for help."}</p>
+          </details>
+          <details>
+            <summary>{prep ? "Can I prepare for NSET without paying for Delta?" : "Do I need a referral code to apply for NSET?"}</summary>
+            <p>{prep ? <>Start with the <a href={resourceHubPath}>free NSET preparation resources</a>, including historical practice papers, worked questions and official study material. Consider a paid course if you need additional structured lessons or mock interview feedback.</> : <>Referral use is optional. Check the <a href={registration}>registration checklist</a> for the application steps, and use official support if you have trouble with your fee.</>}</p>
+          </details>
+        </>}
         <details>
           <summary>What if the total looks wrong?</summary>
           <p>
@@ -601,8 +614,8 @@ export const pages: Page[] = [
     searchTitle:
       showsCode(state(o)) && (o === sst || o === delta)
         ? o === sst
-          ? `Scaler NSET Referral Code 2027 – ${o.discount}% Off | ${o.code}`
-          : `Delta Education Referral Code – ${money(o.discount!)} Off | ${o.code}`
+          ? `Scaler NSET Referral Code 2027 | ${o.discount}% Off | ${o.code}`
+          : `Delta Education Referral Code | ${money(o.discount!)} Off | ${o.code}`
         : undefined,
     description: showsCode(state(o))
       ? o === sst
@@ -612,6 +625,7 @@ export const pages: Page[] = [
         o.summary +
         " referral status and official programme information.",
     offer: o,
+    ...(o !== ssb ? {modified:"2026-12-20"} : {}),
     hidden: o === ssb,
     body: (
       <>
@@ -702,7 +716,7 @@ export const pages: Page[] = [
                 for topic-wise videos and practice material. Need help choosing
                 between mock tests and lessons? Compare{" "}
                 <a href={"/" + delta.slug}>
-                  Delta course fees and self-study options
+                  Delta Education referral code and course fees
                 </a>
                 .
               </p>
