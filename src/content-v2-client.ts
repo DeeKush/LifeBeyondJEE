@@ -3,6 +3,24 @@ import { jeeMarks, percentage, subjects, type PercentMode } from "./exam-tools";
 export function initContentV2(
   track: (event: string, fields: Record<string, string>) => void,
 ) {
+  const rawScore = document.querySelector<HTMLFormElement>("[data-raw-score]");
+  if (rawScore) {
+    const output =
+      rawScore.querySelector<HTMLOutputElement>("[data-raw-result]")!;
+    const original = output.textContent;
+    rawScore.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const marks = (rawScore.elements.namedItem("marks") as HTMLInputElement)
+        .valueAsNumber;
+      output.textContent =
+        Number.isInteger(marks) && marks >= -75 && marks <= 300
+          ? `${(marks / 3).toFixed(2)}% of maximum marks. NTA percentile unavailable.`
+          : "Enter a whole score between -75 and 300.";
+    });
+    rawScore.addEventListener("reset", () => {
+      output.textContent = original;
+    });
+  }
   for (const container of document.querySelectorAll<HTMLElement>(
     "[data-v2-filter]",
   )) {
@@ -33,7 +51,7 @@ export function initContentV2(
         const first = cards.find((card) => !card.hidden);
         if (first && search.value.trim()) {
           event.preventDefault();
-          first.focus();
+          (first.querySelector<HTMLElement>("summary") ?? first).focus();
         }
       }
     });

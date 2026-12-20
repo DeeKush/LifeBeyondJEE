@@ -84,8 +84,7 @@ function Layout({ page: p }: { page: Page }) {
               provider: person,
               offers: {
                 "@type": "Offer",
-                price: session.price,
-                priceCurrency: "INR",
+                ...(session.price === 0 ? { price: 0, priceCurrency: "INR" } : {}),
                 url: session.bookingUrl,
               },
             })),

@@ -2,7 +2,10 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
+  Calculator,
+  ChartNoAxesCombined,
   GraduationCap,
+  IndianRupee,
   Search,
   Users,
 } from "lucide-react";
@@ -119,7 +122,17 @@ export function LinkCards({ items }: { items: Link[] }) {
       {items.map(([title, href, desc]) => (
         <a className="v2-card" href={href} key={href} data-search-item>
           <span className="icon">
-            <BookOpen />
+            {href === cost || href === roi ? (
+              <IndianRupee />
+            ) : href.includes("predictor") ? (
+              <ChartNoAxesCombined />
+            ) : href.includes("calculator") ? (
+              <Calculator />
+            ) : href.includes("calendar") ? (
+              <CalendarDays />
+            ) : (
+              <BookOpen />
+            )}
           </span>
           <strong>{title}</strong>
           <small>{desc}</small>
@@ -327,7 +340,16 @@ export function ToolsHub() {
       <p className="lead">
         Free calculators and exam planning tools. No account required.
       </p>
-      <Searchable label="Find a tool" items={toolLinks} />
+      <div data-v2-filter>
+        <SearchBox label="Find a tool" />
+        <h2>JEE Main 2027</h2>
+        <LinkCards items={[...toolLinks.slice(0, 4), toolLinks[8]]} />
+        <h2>College and everyday maths</h2>
+        <LinkCards items={toolLinks.slice(4, 8)} />
+        <p role="status" data-v2-empty hidden>
+          No matching tools. Try a different term.
+        </p>
+      </div>
       <section className="note">
         <h2>Choose the right tool</h2>
         <p>
@@ -516,6 +538,30 @@ function PendingPrediction({
               </li>
               <li>Final NTA result for official scores</li>
             </ul>
+          )}
+          {kind === "percentile" && (
+            <form data-raw-score>
+              <label>
+                Expected raw marks (out of 300)
+                <input
+                  name="marks"
+                  type="number"
+                  min="-75"
+                  max="300"
+                  step="1"
+                  required
+                />
+              </label>
+              <div className="actions">
+                <button>Calculate raw-score percentage</button>
+                <button type="reset" className="outline">
+                  Reset
+                </button>
+              </div>
+              <output data-raw-result aria-live="polite">
+                Enter raw marks to calculate the percentage of maximum marks.
+              </output>
+            </form>
           )}
           <a href={college ? josaa : nta}>
             Official records <ArrowRight />
@@ -837,6 +883,69 @@ export const v2Pages: Page[] = [
           </aside>
           <Searchable items={sstLinks} label="Search questions about SST" />
         </div>
+        <section data-v2-filter className="reading">
+          <h2>Frequently asked questions about SST</h2>
+          <SearchBox label="Search frequently asked questions" />
+          <details data-search-item id="faq-eligibility">
+            <summary>Who is eligible for the January 2027 intake?</summary>
+            <p>
+              Scaler's current admissions page specifies at least 60% in Class
+              XII Mathematics and birth on or after 1 July 2007. Check your
+              exact circumstances with admissions before paying.{" "}
+              <a href={admission}>Admissions and eligibility</a>.
+            </p>
+          </details>
+          <details data-search-item id="faq-degree">
+            <summary>Does SST award a BTech degree?</summary>
+            <p>
+              SST describes its own certificate and separate university degree
+              pathways. IIT Madras and BITS Pilani have independent admission
+              and completion requirements.{" "}
+              <a href="/guides/sst-degree-options">Compare degree pathways</a>.
+            </p>
+          </details>
+          <details data-search-item id="faq-cost">
+            <summary>What fees and expenses should a family plan for?</summary>
+            <p>
+              Consider admission and tuition, separate university fees,
+              accommodation, mess, refundable deposits, travel and personal
+              expenses. Confirm the current offer and scholarship terms.{" "}
+              <a href="/guides/sst-fees-scholarships">
+                Fees and scholarships guide
+              </a>
+              .
+            </p>
+          </details>
+          <details data-search-item id="faq-hostel">
+            <summary>What should I ask about hostel rooms and food?</summary>
+            <p>
+              Check room allocation, facilities, commute, meal options and
+              current fee and refund rules with the official team.{" "}
+              <a href="/guides/sst-hostel-life">Hostel and food guide</a>.
+            </p>
+          </details>
+          <details data-search-item id="faq-careers">
+            <summary>Are internships or placements guaranteed?</summary>
+            <p>
+              SST describes mandatory industry immersion and an alternative
+              supervised project for students who do not secure an internship.
+              Career outcomes depend on individual circumstances.{" "}
+              <a href="/guides/sst-internships-and-placements">
+                Career evidence guide
+              </a>
+              .
+            </p>
+          </details>
+          <p role="status" data-v2-empty hidden>
+            No matching questions. Try different search terms.
+          </p>
+          <p className="fine">
+            Reviewed 20 December 2026. Sources:{" "}
+            <a href={sst.officialInfoUrl}>SST admissions</a>,{" "}
+            <a href={sstDegree}>certification</a> and{" "}
+            <a href={sst.officialFaqUrl}>official FAQ</a>.
+          </p>
+        </section>
         <OfficialHelp />
         <CommunityCTA />
       </>

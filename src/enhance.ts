@@ -375,8 +375,8 @@ export function initInteractive(track: Track) {
       const i = Number(mentor.value);
       document.querySelector("[data-mentor-answer]")!.textContent = [
         "Free introductory call",
-        "NSET & interview guidance · ₹49",
-        "Honest SST student insights · ₹99",
+        "NSET & interview guidance · ₹49 listed",
+        "Honest SST student insights · ₹99 listed",
       ][i];
       document.querySelector<HTMLAnchorElement>("[data-mentor-link]")!.href =
         "https://topmate.io/deepakkushwaha/" +

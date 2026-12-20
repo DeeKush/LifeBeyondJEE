@@ -46,7 +46,7 @@ export const sessions = [
 
 type Session = (typeof sessions)[number];
 const priceLabel = (session: Session) =>
-  session.price ? "₹" + session.price : "Free";
+  session.price ? "₹" + session.price + " listed" : "Free";
 
 function BookingLink({
   session,
@@ -135,8 +135,7 @@ export function MentorshipSection({
         ))}
       </div>
       <p className="fine">
-        Independent student guidance. Booking, final pricing and scheduling are
-        handled by Topmate.
+        Independent student guidance. INR amounts are the founder's listed prices. Topmate may display a different price or currency at checkout. Booking, final pricing and scheduling are handled by Topmate.
       </p>
     </section>
   );
@@ -183,7 +182,7 @@ export function ContextualMentorshipCTA({
 export function MentorProfile({ placement }: { placement: string }) {
   return (
     <section id="deepak-kushwaha" className="mentor-profile">
-      <h2>Meet your mentor</h2>
+      <h2>{placement === "about" ? "Founder" : "Meet your mentor"}</h2>
       <h3>{mentor.name}</h3>
       <p className="fine">
         Current SST student · Batch of 2029 · JEE Main 97.84 percentile ·
@@ -223,7 +222,7 @@ export const mentorshipFAQs = [
   ],
   [
     "Which mentoring session should I choose?",
-    "Choose the free 10-minute call for initial questions, the ₹49 20-minute NSET session for preparation and interview guidance, or the ₹99 30-minute SST insights session for college decisions.",
+    "Choose the free 10-minute call for initial questions, the 20-minute NSET session for preparation and interview guidance, or the 30-minute SST insights session for college decisions. The founder's listed INR prices are ₹49 and ₹99 respectively. Confirm the current amount and currency on Topmate.",
   ],
   [
     "Can I book a free introductory call?",
