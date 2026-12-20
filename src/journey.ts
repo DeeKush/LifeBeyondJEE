@@ -92,14 +92,18 @@ export function collegeRoi(i: RoiInputs) {
   const investment = i.cost * (1 - i.scholarship / 100);
   const points = Array.from({ length: i.horizon + 1 }, (_, year) => {
     const earnings = (annual: number, duration: number, delay: number) => {
-      const months = Math.max(0, year * 12 - duration * 12 - delay);
-      return Array.from(
-        { length: months },
-        (_, m) =>
-          (annual * (1 + i.growth / 100) ** Math.floor(m / 12) -
-            i.expenses * 12) /
-          12,
-      ).reduce((a, b) => a + b, 0);
+      const postStudyMonths = Math.max(0, year * 12 - duration * 12);
+      const months = Math.max(0, postStudyMonths - delay);
+      return (
+        Array.from(
+          { length: months },
+          (_, m) =>
+            (annual * (1 + i.growth / 100) ** Math.floor(m / 12) -
+              i.expenses * 12) /
+            12,
+        ).reduce((a, b) => a + b, 0) -
+        Math.min(delay, postStudyMonths) * i.expenses
+      );
     };
     return {
       year,

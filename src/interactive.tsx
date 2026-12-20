@@ -279,6 +279,7 @@ const costFields: Field[] = [
   ["tuition2", "Year 2 tuition (optional)", 0],
   ["tuition3", "Year 3 tuition (optional)", 0],
   ["tuition4", "Year 4 tuition (optional)", 0],
+  ["accommodationYears", "Years of hostel and mess", 4, 0, 10],
   ["hostel", "Annual hostel (₹)", 0],
   ["mess", "Annual mess (₹)", 0],
   ["scholarship", "Tuition scholarship (%)", 0, 0, 100],
@@ -383,6 +384,11 @@ export function CollegeTool({ roi = false }: { roi?: boolean }) {
           </button>
         </div>
         <div data-financial-result aria-live="polite" />
+        <div data-financial-chart />
+        <label className="save-finance">
+          <input type="checkbox" data-save-finance /> Remember my inputs on this
+          device (optional)
+        </label>
       </form>
       <p className="fine">
         {roi

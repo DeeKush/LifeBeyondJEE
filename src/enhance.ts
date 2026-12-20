@@ -314,6 +314,61 @@ export function initInteractive(track: Track) {
     };
   for (const form of all<HTMLFormElement>("[data-college-tool]")) {
     const output = form.querySelector<HTMLElement>("[data-financial-result]")!;
+    const chart = form.querySelector<HTMLElement>("[data-financial-chart]")!;
+    const remember = form.querySelector<HTMLInputElement>(
+      "[data-save-finance]",
+    )!;
+    const storageKey = "lbj-finance-v1-" + form.dataset.collegeTool;
+    const fields = all<HTMLInputElement | HTMLSelectElement>(
+      "input[name],select[name]",
+      form,
+    );
+    try {
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(storageKey) ?? "null",
+      );
+      if (saved && typeof saved === "object") {
+        for (const field of fields) {
+          const value: unknown = Reflect.get(saved, field.name);
+          if (typeof value === "string") field.value = value;
+        }
+        remember.checked = true;
+      }
+    } catch {
+      /* local storage unavailable */
+    }
+    function saveInputs() {
+      try {
+        if (remember.checked)
+          localStorage.setItem(
+            storageKey,
+            JSON.stringify(
+              Object.fromEntries(fields.map((f) => [f.name, f.value])),
+            ),
+          );
+        else localStorage.removeItem(storageKey);
+      } catch {
+        /* local storage unavailable */
+      }
+    }
+    remember.onchange = saveInputs;
+    function drawRows(rows: { label: string; amount: number }[]) {
+      chart.replaceChildren();
+      const max = Math.max(1, ...rows.map((r) => Math.abs(r.amount)));
+      for (const row of rows) {
+        const item = document.createElement("div");
+        item.className = "finance-bar";
+        const label = document.createElement("span");
+        label.textContent = row.label + " � " + money(row.amount);
+        const bar = document.createElement("progress");
+        bar.max = max;
+        bar.value = Math.abs(row.amount);
+        bar.setAttribute("aria-label", label.textContent);
+        if (row.amount < 0) bar.classList.add("negative");
+        item.append(label, bar);
+        chart.append(item);
+      }
+    }
     const n = (name: string) =>
       Number((form.elements.namedItem(name) as HTMLInputElement).value);
     form.onsubmit = (e) => {
@@ -333,8 +388,19 @@ export function initInteractive(track: Track) {
           alternativeYears: n("alternativeYears"),
           alternativeAnnual: n("alternativeAnnual") * n("scenario"),
         });
+        drawRows(
+          result.points.flatMap((p) => [
+            { label: "Year " + p.year + " � your pathway", amount: p.primary },
+            {
+              label: "Year " + p.year + " � alternative",
+              amount: p.alternative,
+            },
+          ]),
+        );
         output.textContent =
-          "Your cumulative cash flow: " +
+          "Monthly available after living expenses at first job: " +
+          money((n("annual") * n("scenario")) / 12 - n("expenses")) +
+          "\nYour cumulative cash flow: " +
           money(result.final.primary) +
           " · Alternative: " +
           money(result.final.alternative) +
@@ -380,6 +446,12 @@ export function initInteractive(track: Track) {
           deposit: n("deposit"),
           accommodationYears: n("accommodationYears"),
         });
+        drawRows(
+          result.yearly.map((p, i) => ({
+            label: "Year " + (i + 1),
+            amount: p.tuition + p.living + p.oneTime,
+          })),
+        );
         output.textContent =
           "Net cost: " +
           money(result.total) +
@@ -402,6 +474,7 @@ export function initInteractive(track: Track) {
             )
             .join("\n");
       }
+      saveInputs();
       track("tool_complete", { tool_id: form.dataset.collegeTool! });
     };
     const preset = form.querySelector<HTMLSelectElement>("[data-cost-preset]");
@@ -428,6 +501,9 @@ export function initInteractive(track: Track) {
       };
     form.onreset = () => {
       output.textContent = "";
+      chart.replaceChildren();
+      remember.checked = false;
+      saveInputs();
     };
     form.querySelector<HTMLButtonElement>("[data-print]")!.onclick = () =>
       window.print();
@@ -451,12 +527,25 @@ export function initInteractive(track: Track) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Copy " + referral.querySelector("code")!.textContent;
-    button.onclick = () => {
-      referral.querySelector("button")!.click();
-      sticky.querySelector("span")!.textContent = "Check code above";
+    button.onclick = async () => {
+      const code = referral.querySelector("code")!;
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        label.textContent = "Code copied";
+        track("referral_copy", {
+          offer_id: referral.dataset.copyOffer!,
+          placement: "sticky",
+          status: referral.dataset.status!,
+        });
+        window.setTimeout(() => (label.textContent = "Referral code"), 2000);
+      } catch {
+        code.scrollIntoView({ block: "center" });
+        referral.querySelector("button")!.click();
+      }
     };
     const label = document.createElement("span");
     label.textContent = "Referral code";
+    label.setAttribute("role", "status");
     sticky.append(label, button);
     document.body.append(sticky);
     new IntersectionObserver((entries) => {
@@ -472,6 +561,9 @@ export function initInteractive(track: Track) {
         : answer === "direction-sense"
           ? "10"
           : "1/3";
+    const question = d.querySelector("summary")!;
+    const prompt = document.createElement("p");
+    prompt.textContent = question.textContent;
     const group = document.createElement("div");
     group.className = "actions";
     const input = document.createElement("input");
@@ -494,11 +586,41 @@ export function initInteractive(track: Track) {
       track("practice_answer_check", { question_id: answer! });
     };
     group.append(input, check, feedback);
-    d.before(group);
+    question.textContent = "Show worked solution";
+    d.before(prompt, group);
   }
   const article = document.querySelector(".split.article");
   if (article) {
     const sections = all("article section[id]", article);
+    const articleBody = article.querySelector("article")!;
+    const duration = document.createElement("p");
+    duration.className = "fine";
+    duration.textContent =
+      Math.max(
+        1,
+        Math.ceil(articleBody.textContent!.trim().split(/\s+/).length / 220),
+      ) + " min read";
+    articleBody.prepend(duration);
+    for (const section of sections) {
+      const heading = section.querySelector("h2");
+      if (!heading) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "heading-copy";
+      button.textContent = "Copy section link";
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      button.onclick = () =>
+        void copy(
+          location.origin + location.pathname + "#" + section.id,
+          status,
+        );
+      heading.after(button, status);
+    }
+    const back = document.createElement("a");
+    back.href = "#";
+    back.textContent = "Back to top";
+    articleBody.append(back);
     const bar = document.createElement("progress");
     bar.className = "reading-progress";
     bar.max = 100;

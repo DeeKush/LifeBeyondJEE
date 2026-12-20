@@ -168,13 +168,16 @@ for (const group of document.querySelectorAll<HTMLElement>(
     label.innerText = "Copy code";
     message.innerText = "";
     message.classList.remove("copied");
+    button.classList.remove("copy-success");
     try {
       await navigator.clipboard.writeText(code.innerText);
       label.innerText = "Copied!";
       message.classList.add("copied");
+      button.classList.add("copy-success");
       message.innerText = "Code copied";
       reset = window.setTimeout(() => {
         label.innerText = "Copy code";
+        button.classList.remove("copy-success");
         message.innerText = "";
       }, 2000);
       track("referral_copy", {

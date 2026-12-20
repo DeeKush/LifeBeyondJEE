@@ -15,3 +15,5 @@ Implemented journey links, January admissions timeline and calendar downloads, p
 ## Verification
 
 Run npm run build, npm run check, npm run lint, npm test, and npm run qa with the local preview server. New unit cases cover the eligibility threshold, published SST cost preset math, refundable deposits, and ROI equal-investment handling.
+
+The isolated browser harness runs with npx tsx tests/interactive-preview.ts. It intercepts requests for generated static files in Chrome so it works when localhost networking is unavailable. It checks all 23 generated routes at 320, 390 and 1440 pixels, runs axe on five priority routes at mobile and desktop, and exercises checklist persistence, resource filters, bookmarks and both financial calculators. Screenshots are saved under qa/.
