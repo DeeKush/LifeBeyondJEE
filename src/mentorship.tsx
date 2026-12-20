@@ -271,13 +271,6 @@ export function MentorshipPage({
   return (
     <>
       <section className="mentorship-hero">
-        <img
-          className="mentor-portrait"
-          src="/deepak-portrait.webp"
-          width="480"
-          height="435"
-          alt="Deepak Kushwaha, LifeBeyondJEE founder and SST student"
-        />
         <h1>Get guidance from someone who's been through it.</h1>
         <p className="lead">
           Confused about NSET, Scaler admissions or choosing the right college
