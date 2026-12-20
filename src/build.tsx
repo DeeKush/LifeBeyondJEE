@@ -28,14 +28,17 @@ const nav = [
 function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
     title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
-    image = domain + (p.path === "/mentorship" ? "/mentorship-nset.webp" : "/study.webp");
-  const parent = p.article || p.resourceCollection
-    ? "/guides"
-    : p.path.startsWith("/tools/")
-      ? "/tools"
-      : p.offer
-        ? "/#referrals"
-        : "";
+    image =
+      domain +
+      (p.path === "/mentorship" ? "/mentorship-nset.webp" : "/study.webp");
+  const parent =
+    p.article || p.resourceCollection
+      ? "/guides"
+      : p.path.startsWith("/tools/")
+        ? "/tools"
+        : p.offer
+          ? "/#referrals"
+          : "";
   const trail = [
     ["/", "Home"],
     ...nav.filter(([href]) => href === parent),
@@ -58,28 +61,45 @@ function Layout({ page: p }: { page: Page }) {
         logo: domain + "/logo-icon.png",
         ...(hasMentor ? { founder: person } : {}),
       },
-      ...(hasMentor ? [{
-        ...person, "@type": "Person", name: mentor.name,
-        url: domain + "/about#deepak-kushwaha",
-        sameAs: [mentor.portfolio, mentor.topmate, mentor.linkedin],
-        description: "Current SST student, batch of 2029, and founder of LifeBeyondJEE.",
-      }] : []),
-      ...(p.path === "/mentorship" ? [
-        ...sessions.map((session) => ({
-          "@id": url + "#" + session.id,
-          "@type": "Service",
-          name: session.title,
-          description: session.description,
-          provider: person,
-          offers: { "@type": "Offer", price: session.price, priceCurrency: "INR", url: session.bookingUrl },
-        })),
-        { "@id": url + "#faq", "@type": "FAQPage",
-          mainEntity: mentorshipFAQs.map(([question, answer]) => ({
-            "@type": "Question", name: question,
-            acceptedAnswer: { "@type": "Answer", text: answer },
-          })),
-        },
-      ] : []),
+      ...(hasMentor
+        ? [
+            {
+              ...person,
+              "@type": "Person",
+              name: mentor.name,
+              url: domain + "/about#deepak-kushwaha",
+              sameAs: [mentor.portfolio, mentor.topmate, mentor.linkedin],
+              description:
+                "Current SST student, batch of 2029, and founder of LifeBeyondJEE.",
+            },
+          ]
+        : []),
+      ...(p.path === "/mentorship"
+        ? [
+            ...sessions.map((session) => ({
+              "@id": url + "#" + session.id,
+              "@type": "Service",
+              name: session.title,
+              description: session.description,
+              provider: person,
+              offers: {
+                "@type": "Offer",
+                price: session.price,
+                priceCurrency: "INR",
+                url: session.bookingUrl,
+              },
+            })),
+            {
+              "@id": url + "#faq",
+              "@type": "FAQPage",
+              mainEntity: mentorshipFAQs.map(([question, answer]) => ({
+                "@type": "Question",
+                name: question,
+                acceptedAnswer: { "@type": "Answer", text: answer },
+              })),
+            },
+          ]
+        : []),
       {
         ...site,
         "@type": "WebSite",
@@ -97,20 +117,46 @@ function Layout({ page: p }: { page: Page }) {
         isPartOf: site,
         inLanguage: "en-IN",
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
+        ...(p.path.startsWith("/tools/")
+          ? { mainEntity: { "@id": url + "#calculator" } }
+          : {}),
         ...(p.article ? { mainEntity: { "@id": url + "#article" } } : {}),
-        ...(p.resourceCollection ? { mainEntity: { "@id": url + "#resources" } } : {}),
+        ...(p.resourceCollection
+          ? { mainEntity: { "@id": url + "#resources" } }
+          : {}),
       },
-      ...(p.resourceCollection ? [{
-        "@id": url + "#resources",
-        "@type": "ItemList",
-        name: "Free NSET 2027 preparation resources",
-        itemListElement: resourceGroups.flatMap(group => group.items).map((resource, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: resource.title,
-          url: resource.href.startsWith("/") ? domain + resource.href : resource.href,
-        })),
-      }] : []),
+      ...(p.path.startsWith("/tools/")
+        ? [
+            {
+              "@id": url + "#calculator",
+              "@type": "WebApplication",
+              name: p.title,
+              url,
+              applicationCategory: "EducationalApplication",
+              operatingSystem: "Any",
+              offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
+            },
+          ]
+        : []),
+      ...(p.resourceCollection
+        ? [
+            {
+              "@id": url + "#resources",
+              "@type": "ItemList",
+              name: "Free NSET 2027 preparation resources",
+              itemListElement: resourceGroups
+                .flatMap((group) => group.items)
+                .map((resource, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  name: resource.title,
+                  url: resource.href.startsWith("/")
+                    ? domain + resource.href
+                    : resource.href,
+                })),
+            },
+          ]
+        : []),
       ...(p.path !== "/"
         ? [
             {
@@ -152,7 +198,10 @@ function Layout({ page: p }: { page: Page }) {
         <title>{title}</title>
         <meta name="description" content={p.description} />
         {live && p.path === "/" && (
-          <meta name="msvalidate.01" content="6C2F368183F287C9DE12CEB0B7B8061E" />
+          <meta
+            name="msvalidate.01"
+            content="6C2F368183F287C9DE12CEB0B7B8061E"
+          />
         )}
         <meta
           name="robots"
@@ -163,8 +212,14 @@ function Layout({ page: p }: { page: Page }) {
         <link rel="apple-touch-icon" href="/logo-icon.png" />
         <meta property="og:site_name" content="LifeBeyondJEE" />
         <meta property="og:locale" content="en_IN" />
-        <meta property="og:image:width" content={p.path === "/mentorship" ? "640" : "1080"} />
-        <meta property="og:image:height" content={p.path === "/mentorship" ? "390" : "720"} />
+        <meta
+          property="og:image:width"
+          content={p.path === "/mentorship" ? "640" : "1080"}
+        />
+        <meta
+          property="og:image:height"
+          content={p.path === "/mentorship" ? "390" : "720"}
+        />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={p.description} />
         <meta name="twitter:image" content={image} />
@@ -175,7 +230,11 @@ function Layout({ page: p }: { page: Page }) {
         <meta property="og:image" content={image} />
         <meta
           property="og:image:alt"
-          content={p.path === "/mentorship" ? "NSET 2027 preparation and interview guidance" : "A student’s study desk and application checklist"}
+          content={
+            p.path === "/mentorship"
+              ? "NSET 2027 preparation and interview guidance"
+              : "A student’s study desk and application checklist"
+          }
         />
         <meta name="twitter:card" content="summary_large_image" />
         <link
@@ -279,7 +338,13 @@ function Layout({ page: p }: { page: Page }) {
               <a href="/mentorship">Mentorship</a>
               <a href={resourceHubPath}>Free NSET resources</a>
               <a href="/contact">Contact & corrections</a>
-              <a href={mentor.portfolio} data-mentorship-event="mentor_portfolio_click" data-placement="footer">Built by Deepak Kushwaha</a>
+              <a
+                href={mentor.portfolio}
+                data-mentorship-event="mentor_portfolio_click"
+                data-placement="footer"
+              >
+                Built by Deepak Kushwaha
+              </a>
             </div>
             <div>
               <a href="/editorial-policy">Editorial policy</a>

@@ -1,3 +1,4 @@
+import { initInteractive } from "./enhance";
 import { calculate } from "./math";
 const $ = <T extends HTMLElement = HTMLElement>(q: string) =>
   document.querySelector<T>(q);
@@ -54,10 +55,13 @@ if (analytics && ga && location.hostname === "lifebeyondjee.in") {
 if (path !== "/404") track("page_view");
 if (offer) track("offer_view");
 if (article) track("guide_view", { slug: path! });
-if (path === "/mentorship") track("mentorship_page_visit", { placement: "mentorship" });
+if (path === "/mentorship")
+  track("mentorship_page_visit", { placement: "mentorship" });
 if (path === "/nset-preparation-resources")
   track("resource_hub_view", { placement: "resource_hub" });
-for (const solution of document.querySelectorAll<HTMLDetailsElement>("[data-resource-solution]")) {
+for (const solution of document.querySelectorAll<HTMLDetailsElement>(
+  "[data-resource-solution]",
+)) {
   solution.addEventListener("toggle", () => {
     if (solution.open)
       track("resource_solution_open", {
@@ -76,22 +80,28 @@ function mentorshipProperties(element: HTMLElement) {
   };
 }
 if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const element = entry.target as HTMLElement;
-      if (element.dataset.mentorshipSection)
-        track("mentorship_section_view", { placement: element.dataset.mentorshipSection });
-      else
-        track("mentorship_service_view", mentorshipProperties(element));
-      observer.unobserve(element);
-    }
-  }, { threshold: 0.25 });
-  document.querySelectorAll("[data-mentorship-section], [data-mentorship-service]").forEach(element => {
-    if (element instanceof HTMLElement && element.dataset.mentorshipService)
-      element.dataset.serviceId = element.dataset.mentorshipService;
-    observer.observe(element);
-  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const element = entry.target as HTMLElement;
+        if (element.dataset.mentorshipSection)
+          track("mentorship_section_view", {
+            placement: element.dataset.mentorshipSection,
+          });
+        else track("mentorship_service_view", mentorshipProperties(element));
+        observer.unobserve(element);
+      }
+    },
+    { threshold: 0.25 },
+  );
+  document
+    .querySelectorAll("[data-mentorship-section], [data-mentorship-service]")
+    .forEach((element) => {
+      if (element instanceof HTMLElement && element.dataset.mentorshipService)
+        element.dataset.serviceId = element.dataset.mentorshipService;
+      observer.observe(element);
+    });
 }
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest("a");
@@ -119,11 +129,14 @@ document.addEventListener("click", (e) => {
         : "official_source_click",
       {
         destination_host: a.hostname,
-        placement: a.dataset.placement ?? (a.closest("footer") ? "footer" : "content"),
-        ...(a.dataset.referralOffer ? {
-          offer_id: a.dataset.referralOffer,
-          status: a.dataset.referralStatus!,
-        } : {}),
+        placement:
+          a.dataset.placement ?? (a.closest("footer") ? "footer" : "content"),
+        ...(a.dataset.referralOffer
+          ? {
+              offer_id: a.dataset.referralOffer,
+              status: a.dataset.referralStatus!,
+            }
+          : {}),
       },
     );
 });
@@ -167,7 +180,8 @@ for (const group of document.querySelectorAll<HTMLElement>(
       track("referral_copy", {
         offer_id: group.dataset.copyOffer!,
         status: group.dataset.status!,
-        placement: group.dataset.copyPlacement ?? (offer ? "detail" : "homepage"),
+        placement:
+          group.dataset.copyPlacement ?? (offer ? "detail" : "homepage"),
       });
     } catch {
       code.focus();
@@ -177,10 +191,11 @@ for (const group of document.querySelectorAll<HTMLElement>(
       s?.removeAllRanges();
       s?.addRange(r);
       message.innerText = "Code selected. Use Copy or press Ctrl/Cmd+C.";
+      track("referral_copy_failure", { offer_id: group.dataset.copyOffer! });
     }
   });
 }
-const search = $<HTMLInputElement>("[type=search]"),
+const search = $<HTMLInputElement>(".filters [type=search]"),
   filter = $<HTMLSelectElement>(".filters select");
 function match() {
   let count = 0;
@@ -198,7 +213,7 @@ function match() {
 }
 search?.addEventListener("input", match);
 filter?.addEventListener("change", match);
-const form = $<HTMLFormElement>("form");
+const form = $<HTMLFormElement>("form[data-fee]");
 if (form) {
   const out = $("output")!,
     kind = $<HTMLSelectElement>("form select");
@@ -227,3 +242,5 @@ if (form) {
     }
   };
 }
+
+initInteractive(track);

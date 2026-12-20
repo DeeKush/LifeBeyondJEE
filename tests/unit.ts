@@ -209,3 +209,20 @@ test("free resource hub, attribution, sponsored conversion paths and schema", ()
   assert.doesNotMatch(html, /<form|<iframe/);
   assert.ok(html.indexOf('id="interviews"') < html.indexOf('id="delta-support"'));
 });
+import { collegeCost, collegeRoi, eligibility } from "../src/journey";
+test("eligibility boundary and unresolved results", () => {
+  assert.match(eligibility(60, "yes"), /appear to meet/);
+  assert.match(eligibility(59.99, "yes"), /may not meet/);
+  assert.match(eligibility(null, "yes"), /uncertain/);
+  assert.match(eligibility(100, "no"), /may not meet/);
+});
+test("college estimates account for deposits, scholarships and accommodation years", () => {
+  const result = collegeCost({ years:4, admission:50000, tuition:[450000,525000,525000,250000], hostel:136000, mess:60000, scholarship:0, parallel:0, transport:0, equipment:0, personal:0, travel:0, inflation:0, deposit:25000, accommodationYears:3 });
+  assert.equal(result.total, 2388000);
+  assert.equal(result.cash, 2413000);
+  assert.equal(result.yearly[3].living, 0);
+  const roi = collegeRoi({ cost:100000, years:1, scholarship:0, annual:120000, growth:0, search:0, expenses:0, horizon:3, alternativeCost:100000, alternativeYears:1, alternativeAnnual:0 });
+  assert.equal(roi.final.primary, 140000);
+  assert.equal(roi.breakEven, 2);
+  assert.equal(roi.comparative, null);
+});

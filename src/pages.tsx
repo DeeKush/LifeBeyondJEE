@@ -1,4 +1,15 @@
 import {
+  JourneyLinks,
+  AdmissionTimeline,
+  Eligibility,
+  OfficialHelp,
+  Checklist,
+  CollegeTool,
+  MentorFinder,
+  Share,
+  DeltaFinder,
+} from "./interactive";
+import {
   ArrowRight,
   ArrowUpRight,
   GraduationCap,
@@ -31,7 +42,13 @@ import {
   type Offer,
 } from "./model";
 import { articles } from "./articles";
-import { ContextualMentorshipCTA, MentorProfile, MentorshipPage, MentorshipSection, mentor } from "./mentorship";
+import {
+  ContextualMentorshipCTA,
+  MentorProfile,
+  MentorshipPage,
+  MentorshipSection,
+  mentor,
+} from "./mentorship";
 import { ResourceHub, resourceHubPath } from "./resources";
 import type { ReactNode } from "react";
 export type Page = {
@@ -101,7 +118,11 @@ function CopyCode({ o, placement }: { o: Offer; placement?: string }) {
   const status = state(o);
   if (!showsCode(status)) return null;
   return (
-    <div data-copy-offer={o.id} data-status={status} data-copy-placement={placement}>
+    <div
+      data-copy-offer={o.id}
+      data-status={status}
+      data-copy-placement={placement}
+    >
       <div className="actions code-actions">
         <code tabIndex={0}>{o.code}</code>
         <button type="button" aria-label={"Copy code for " + o.title}>
@@ -143,6 +164,7 @@ function Home() {
           alt="Study plan with a checklist to explore options, check fees and apply"
         />
       </section>
+      <JourneyLinks />
       <section id="referrals">
         <h2>Referral codes</h2>
         <div className="grid">
@@ -188,8 +210,14 @@ function Home() {
           </a>
         </div>
         <Guides home />
-        <p><a href={resourceHubPath}>Explore free NSET preparation resources <ArrowRight /></a></p>
+        <p>
+          <a href={resourceHubPath}>
+            Explore free NSET preparation resources <ArrowRight />
+          </a>
+        </p>
       </section>
+      <AdmissionTimeline />
+      <OfficialHelp />
       <MentorshipSection home />
       <section className="note">
         <h2>From a student at SST</h2>
@@ -401,7 +429,10 @@ function OfferPage({ o }: { o: Offer }) {
           </p>
         </details>
         {business ? (
-          <p>For general college questions, explore <a href="/mentorship">student mentorship</a>.</p>
+          <p>
+            For general college questions, explore{" "}
+            <a href="/mentorship">student mentorship</a>.
+          </p>
         ) : (
           <ContextualMentorshipCTA placement={o.slug} />
         )}
@@ -426,7 +457,9 @@ function OfferPage({ o }: { o: Offer }) {
               {prep ? "NSET syllabus and practice" : "NSET admission guide"}{" "}
               <ArrowRight />
             </a>
-            <a href={resourceHubPath}>Free NSET preparation resources <ArrowRight /></a>
+            <a href={resourceHubPath}>
+              Free NSET preparation resources <ArrowRight />
+            </a>
           </>
         )}
         <a href="/contact">Report a correction</a>
@@ -509,8 +542,9 @@ function Tool({ fee }: { fee: boolean }) {
         {fee && (
           <p>
             Check the <a href={"/" + sst.slug}>Scaler NSET application fee</a>{" "}
-            or compare <a href={"/" + delta.slug}>Delta Education course fees</a>{" "}
-            before entering a discount.
+            or compare{" "}
+            <a href={"/" + delta.slug}>Delta Education course fees</a> before
+            entering a discount.
           </p>
         )}
       </aside>
@@ -545,11 +579,12 @@ export const pages: Page[] = [
   ...offers.map((o) => ({
     path: "/" + o.slug,
     title: o.title + " referral code" + (o === sst ? " 2027" : ""),
-    searchTitle: showsCode(state(o)) && (o === sst || o === delta)
-      ? o === sst
-        ? `Scaler NSET Referral Code 2027 – ${o.discount}% Off | ${o.code}`
-        : `Delta Education Referral Code – ${money(o.discount!)} Off | ${o.code}`
-      : undefined,
+    searchTitle:
+      showsCode(state(o)) && (o === sst || o === delta)
+        ? o === sst
+          ? `Scaler NSET Referral Code 2027 – ${o.discount}% Off | ${o.code}`
+          : `Delta Education Referral Code – ${money(o.discount!)} Off | ${o.code}`
+        : undefined,
     description: showsCode(state(o))
       ? o === sst
         ? `Copy Scaler NSET referral code ${o.code} for ${o.discount}% off eligible 2027 application fees. See where to enter it and confirm your total before paying.`
@@ -559,7 +594,25 @@ export const pages: Page[] = [
         " referral status and official programme information.",
     offer: o,
     hidden: o === ssb,
-    body: <OfferPage o={o} />,
+    body: (
+      <>
+        <OfferPage o={o} />
+        {o === sst && (
+          <>
+            <AdmissionTimeline />
+            <Eligibility />
+            <OfficialHelp />
+            <Share />
+          </>
+        )}
+        {o === delta && (
+          <>
+            <DeltaFinder />
+            <Share />
+          </>
+        )}
+      </>
+    ),
   })),
   {
     path: "/guides",
@@ -571,8 +624,13 @@ export const pages: Page[] = [
         <h1>Admission guides</h1>
         <div className="note">
           <h2>Free NSET preparation resources</h2>
-          <p>Find verified videos, worked examples, the official PDF and interview resources by topic.</p>
-          <a href={resourceHubPath}>Open the NSET resource hub <ArrowRight /></a>
+          <p>
+            Find verified videos, worked examples, the official PDF and
+            interview resources by topic.
+          </p>
+          <a href={resourceHubPath}>
+            Open the NSET resource hub <ArrowRight />
+          </a>
         </div>
         <div className="actions filters">
           <input
@@ -598,7 +656,10 @@ export const pages: Page[] = [
     title,
     path,
     description,
-    searchTitle: path === pattern ? "NSET Syllabus 2027: Exam Pattern, PDF & Practice | LifeBeyondJEE" : undefined,
+    searchTitle:
+      path === pattern
+        ? "NSET Syllabus 2027: Exam Pattern, PDF & Practice | LifeBeyondJEE"
+        : undefined,
     article: true,
     articleSources: sources,
     body: (
@@ -616,8 +677,10 @@ export const pages: Page[] = [
             ))}
             {path === pattern && (
               <p>
-                Browse the <a href={resourceHubPath}>free NSET preparation resource hub</a> for topic-wise videos and practice material.{" "}
-                Need help choosing between mock tests and lessons? Compare{" "}
+                Browse the{" "}
+                <a href={resourceHubPath}>free NSET preparation resource hub</a>{" "}
+                for topic-wise videos and practice material. Need help choosing
+                between mock tests and lessons? Compare{" "}
                 <a href={"/" + delta.slug}>
                   Delta course fees and self-study options
                 </a>
@@ -631,15 +694,40 @@ export const pages: Page[] = [
                 <a href={faq}>NSET FAQ</a>.
               </p>
             )}
-            {(path === registration || path === faq) && <p>Find <a href={resourceHubPath}>free NSET study resources</a> for mathematics, reasoning and interview preparation.</p>}
-            <ContextualMentorshipCTA placement={path.slice(1)} insights={path === review} />
+            {(path === registration || path === faq) && (
+              <p>
+                Find <a href={resourceHubPath}>free NSET study resources</a> for
+                mathematics, reasoning and interview preparation.
+              </p>
+            )}
+            {path === admission && (
+              <>
+                <AdmissionTimeline />
+                <Eligibility />
+              </>
+            )}
+            {path === registration && <Checklist />}
+            {[admission, registration, faq].includes(path) && <OfficialHelp />}
+            <Share />
+            <ContextualMentorshipCTA
+              placement={path.slice(1)}
+              insights={path === review}
+            />
             {path === review && (
-              <p className="fine">Student perspective from the LifeBeyondJEE team. <a href="/about#deepak-kushwaha">Meet founder Deepak Kushwaha</a>.</p>
+              <p className="fine">
+                Student perspective from the LifeBeyondJEE team.{" "}
+                <a href="/about#deepak-kushwaha">
+                  Meet founder Deepak Kushwaha
+                </a>
+                .
+              </p>
             )}
             <h2>Official sources</h2>
             <div className="sources">
               {sources.map(({ label, url }) => (
-                <a key={url} href={url}>{label} <ExternalLink /></a>
+                <a key={url} href={url}>
+                  {label} <ExternalLink />
+                </a>
               ))}
             </div>
             <p>
@@ -669,9 +757,14 @@ export const pages: Page[] = [
     path: resourceHubPath,
     title: "NSET 2027 preparation resources",
     searchTitle: "Free NSET 2027 Preparation Resources | LifeBeyondJEE",
-    description: "Free NSET 2027 resources by topic: mathematics, logical reasoning, practice questions, official preparation PDF, exam strategy and interview videos.",
+    description:
+      "Free NSET 2027 resources by topic: mathematics, logical reasoning, practice questions, official preparation PDF, exam strategy and interview videos.",
     resourceCollection: true,
-    body: <ResourceHub copyDelta={<CopyCode o={delta} placement="resource_hub" />} />,
+    body: (
+      <ResourceHub
+        copyDelta={<CopyCode o={delta} placement="resource_hub" />}
+      />
+    ),
   },
   {
     path: "/tools",
@@ -681,7 +774,21 @@ export const pages: Page[] = [
       <>
         <h1>Student tools</h1>
         <p className="lead">Check your marks or plan an application budget.</p>
-        {tools.map(({ path, title, description, Icon }) => (
+        {[
+          ...tools,
+          {
+            path: "/tools/college-cost-calculator",
+            title: "College cost calculator",
+            description: "Estimate total study and living costs.",
+            Icon: Calculator,
+          },
+          {
+            path: "/tools/college-roi-calculator",
+            title: "College ROI calculator",
+            description: "Compare education pathways with your assumptions.",
+            Icon: IndianRupee,
+          },
+        ].map(({ path, title, description, Icon }) => (
           <a key={path} className="card tool" href={path}>
             <span className="icon">
               <Icon />
@@ -708,6 +815,24 @@ export const pages: Page[] = [
       </>
     ),
   })),
+  ...[false, true].map((roi) => ({
+    path: roi
+      ? "/tools/college-roi-calculator"
+      : "/tools/college-cost-calculator",
+    title: roi ? "College ROI calculator" : "College cost calculator",
+    description: roi
+      ? "Compare education pathways using your own cost and earnings assumptions."
+      : "Estimate college tuition, living expenses and refundable deposits.",
+    body: (
+      <>
+        <h1>{roi ? "College ROI calculator" : "College cost calculator"}</h1>
+        <CollegeTool roi={roi} />
+        <p>
+          <a href="/tools">All student tools</a>
+        </p>
+      </>
+    ),
+  })),
   simple(
     "/about",
     "About LifeBeyondJEE",
@@ -723,7 +848,8 @@ export const pages: Page[] = [
       </p>
       <p>
         Read the <a href={review}>student review</a> for that perspective, or
-        start with the <a href={faq}>NSET FAQ</a>. For individual questions, explore <a href="/mentorship">student mentorship</a>.
+        start with the <a href={faq}>NSET FAQ</a>. For individual questions,
+        explore <a href="/mentorship">student mentorship</a>.
       </p>
       <h2>How we stay independent</h2>
       <p>
@@ -736,8 +862,14 @@ export const pages: Page[] = [
   {
     path: "/mentorship",
     title: "NSET & Scaler Student Mentorship 2027",
-    description: "Book a 1:1 session with a current SST student for NSET preparation, interview guidance, college selection, fees and honest Scaler student insights.",
-    body: <MentorshipPage />,
+    description:
+      "Book a 1:1 session with a current SST student for NSET preparation, interview guidance, college selection, fees and honest Scaler student insights.",
+    body: (
+      <>
+        <MentorshipPage />
+        <MentorFinder />
+      </>
+    ),
   },
   simple(
     "/contact",
@@ -746,15 +878,14 @@ export const pages: Page[] = [
     <>
       <h2>Suggest a correction</h2>
       <p>
-        Send the affected page and a public source using the founder's portfolio contact form.
-        Leave out application numbers, marks, payment details and private screenshots.
+        Send the affected page and a public source using the founder's portfolio
+        contact form. Leave out application numbers, marks, payment details and
+        private screenshots.
       </p>
-      <a
-        className="button"
-        href={mentor.portfolio + "#contact"}
-      >
+      <a className="button" href={mentor.portfolio + "#contact"}>
         Contact the founder <ArrowUpRight />
       </a>
+      <OfficialHelp />
       <h2>Application support</h2>
       <p>
         For a payment or account issue, contact{" "}
@@ -783,9 +914,9 @@ export const pages: Page[] = [
         logs may include IP addresses and request details.
       </p>
       <p>
-        External sites handle visits under their own policies. Topmate handles bookings
-        and payments. <a href="/contact">Contact us</a> without sharing private
-        information.
+        External sites handle visits under their own policies. Topmate handles
+        bookings and payments. <a href="/contact">Contact us</a> without sharing
+        private information.
       </p>
     </>,
   ),
