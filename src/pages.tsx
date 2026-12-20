@@ -255,6 +255,7 @@ function OfferPage({ o }: { o: Offer }) {
               full course.
             </p>
             <p>Preparing for NSET 2027? Our <a href={resourceHubPath}>free NSET preparation resources and study planner</a> cover mathematics, logical reasoning, practice papers and interviews. Browse the official material first and check the <a href={pattern}>2027 syllabus and exam pattern</a> before choosing a paid course.</p>
+            <p>Learn about <a href={resourceHubPath + "#delta-support"}>Delta Education's five co-founders, SST student mentors and course options</a> in our preparation resource hub, with information sourced from the provider.</p>
             <h2>Delta referral code questions</h2>
             <details id="delta-code"><summary>Is DEEP2894 an official universal Delta discount code?</summary><p>It is the individual code supplied by LifeBeyondJEE's founder through Delta's referral programme. The programme issues individual codes to students and invited referrers. There is no evidence that DEEP2894 is a universal public code.</p></details>
             <details id="delta-code-checkout"><summary>Where do I enter the Delta Education referral code?</summary><p>Use the <a href={o.referralUrl!} rel="sponsored noopener">Delta referral link</a> or enter {o.code} in the referral field if one appears during checkout. Delta says a referral may be attributed through a link or a code on the purchase. Confirm the course and payable amount before payment.</p></details>
@@ -719,6 +720,7 @@ export const pages: Page[] = [
     description:
       "Free NSET 2027 resources by topic: mathematics, logical reasoning, practice questions, official preparation PDF, exam strategy and interview videos.",
     resourceCollection: true,
+    modified: "2026-12-20",
     body: (
       <ResourceHub
         copyDelta={<CopyCode o={delta} placement="resource_hub" />}

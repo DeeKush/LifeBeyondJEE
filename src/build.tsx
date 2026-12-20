@@ -116,7 +116,7 @@ function Layout({ page: p }: { page: Page }) {
         isPartOf: site,
         inLanguage: "en-IN",
         ...(p.offer === delta ? { dateModified: modified(p), citation: ["https://www.thedelta.co.in/refer", delta.officialInfoUrl] } : {}),
-        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl] } : {}),
+        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl, delta.officialInfoUrl] } : {}),
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
         ...((p.path.startsWith("/tools/") && !p.toolPending)
           ? { mainEntity: { "@id": url + "#calculator" } }

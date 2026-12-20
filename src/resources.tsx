@@ -394,13 +394,28 @@ function DeltaOption({ copyDelta }: { copyDelta: ReactNode }) {
   return (
     <section className="resource-support note" aria-labelledby="delta-support">
       <h2 id="delta-support">
-        Want structured preparation and regular mentor support?
+        <a href={delta.officialInfoUrl} data-resource-id="delta-official-site" data-resource-category="structured-preparation" data-resource-kind="guide">Delta Education</a> for structured NSET preparation
       </h2>
       <p>
-        Delta Education offers paid courses for students who want a guided
-        curriculum, mock tests or interview practice. Features and access vary
-        by course. Compare the provider's current details before enrolling.
+        Delta Education is an independent, student-founded preparation provider
+        for NSET and other new-age engineering entrance exams. Its paid courses
+        cover mathematics, logical reasoning, timed mock tests and interview
+        preparation, with live sessions and mentor feedback depending on the
+        course. Delta says its team has gone through the SST selection process
+        themselves and helps conduct mock interviews and review application essays.
       </p>
+      <h3>Who founded Delta Education and who mentors students?</h3>
+      <p>Delta's official website introduces five co-founders from Scaler School of Technology. Their published roles are:</p>
+      <ul>
+        <li><strong>Sourashis Sarkar</strong>, Co-founder and CEO. Delta describes him as an ICPC regionalist and former SST teaching assistant.</li>
+        <li><strong>Krishna Patidar</strong>, Co-founder and CTO. He builds Delta's learning platform.</li>
+        <li><strong>Shreshtha Sharma</strong>, Co-founder and Head of Operations. She manages its operations.</li>
+        <li><strong>Shrimay Somani</strong>, Co-founder and Head of Growth. He also produces college and admissions videos, including on Delta's channels.</li>
+        <li><strong>Hemkesh Kantawala</strong>, Co-founder and Head of Finance. His published background includes serving on SST's student council.</li>
+      </ul>
+      <p>Delta says its mentors are SST students who have cleared the selection process. The public team profiles do not specify which person teaches every subject or how individual mentors are assigned. Ask Delta about the instructor and availability for your chosen course.</p>
+      <p className="fine">Team and course details are based on the <a href={delta.officialInfoUrl}>official Delta website</a>, reviewed <time dateTime="2026-12-20">20 December 2026</time>. Delta states that it operates independently of the colleges for which it offers preparation.</p>
+      <h3>Which course should you choose?</h3>
       <ul className="resource-course-list">
         {deltaCourseLinks.map((course) => (
           <li key={course.name}>
@@ -416,6 +431,7 @@ function DeltaOption({ copyDelta }: { copyDelta: ReactNode }) {
           </li>
         ))}
       </ul>
+      <p>Try Delta's <a href="https://www.youtube.com/@DeltaEducation-18" data-resource-id="delta-free-channel" data-resource-category="structured-preparation" data-resource-kind="video">free public lessons on YouTube</a> before deciding whether a paid programme is right for you. Check the individual course page for the current instructor, access period and exact inclusions.</p>
       {published && (
         <div className="resource-discount">
           <h3>{money(delta.discount!)} off eligible Delta courses</h3>
