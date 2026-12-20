@@ -61,6 +61,7 @@ export function AdmissionTimeline() {
                 month: "short",
                 year: "numeric",
               })}
+              {i === 0 && " · 11:59 pm IST"}
             </time>{" "}
             <button type="button" data-calendar={i}>
               Add to calendar
@@ -110,10 +111,13 @@ export function OfficialHelp() {
         <button type="button" data-copy-text={helpEmail}>
           Copy email
         </button>
+        <a className="button" href={"mailto:" + helpEmail}>
+          Send email
+        </a>
         <a href={officialAdmissions}>Official admissions</a>
       </div>
       <details>
-        <summary>Start an email</summary>
+        <summary>Compose a topic-specific email</summary>
         <label>
           Topic
           <select data-help-topic>
@@ -136,8 +140,8 @@ export function OfficialHelp() {
             defaultValue="Hello SST Admissions, I have a question about my application. Could you please clarify? Thank you."
           />
         </label>
-        <a data-help-mail href={"mailto:" + helpEmail}>
-          Open email app
+        <a className="button" data-help-mail href={"mailto:" + helpEmail}>
+          Send email
         </a>
       </details>
       <p className="fine">Never share passwords or payment details.</p>
@@ -206,7 +210,7 @@ export function ResourceFilters({
         </select>
         <select aria-label="Resource type" data-res-kind>
           <option value="">All types</option>
-          <option value="video">Video</option>
+          <option value="video">Video</option><option value="recording">Historical recording</option>
           <option value="pdf">PDF</option>
           <option value="guide">Guide</option>
         </select>
@@ -294,7 +298,8 @@ const costFields: Field[] = [
 const roiFields: Field[] = [
   ["cost", "Total education cost (₹)", 0],
   ["years", "Study duration (years)", 4, 1, 10],
-  ["scholarship", "Scholarship on entered cost (%)", 0, 0, 100],
+  ["tuitionPortion", "Tuition included in total cost (₹)", 0],
+  ["scholarship", "Tuition scholarship (%)", 0, 0, 100],
   ["annual", "Annual take-home earnings (₹)", 0],
   ["growth", "Annual earnings growth (%)", 0, 0, 100],
   ["search", "Job-search duration (months)", 0, 0, 120],
@@ -302,6 +307,15 @@ const roiFields: Field[] = [
   ["alternativeCost", "Alternative education cost (₹)", 0],
   ["alternativeYears", "Alternative duration (years)", 4, 0, 10],
   ["alternativeAnnual", "Alternative annual take-home earnings (₹)", 0],
+  ["alternativeGrowth", "Alternative annual earnings growth (%)", 0, 0, 100],
+  ["alternativeSearch", "Alternative job-search months", 0, 0, 120],
+  [
+    "alternativeExpenses",
+    "Alternative monthly living expenses after study (₹)",
+    0,
+  ],
+  ["conservative", "Conservative earnings multiplier (%)", 80, 0, 200],
+  ["optimistic", "Optimistic earnings multiplier (%)", 120, 0, 200],
 ];
 export function CollegeTool({ roi = false }: { roi?: boolean }) {
   return (
@@ -323,32 +337,96 @@ export function CollegeTool({ roi = false }: { roi?: boolean }) {
             </select>
           </label>
         )}
-        <div className="grid two">
-          {(roi ? roiFields : costFields).map(
-            ([name, label, value, min = 0, max = 1000000000]) => (
-              <label key={name}>
-                {label}
-                <input
-                  name={name}
-                  type="number"
-                  defaultValue={value}
-                  min={min}
-                  max={max}
-                  step="1"
-                  required
-                />
-              </label>
-            ),
-          )}
-        </div>
+        {((roi
+          ? [
+              ["Your education costs", roiFields.slice(0, 4)],
+              ["Your earnings and living expenses", roiFields.slice(4, 8)],
+              ["Alternative pathway", roiFields.slice(8, 14)],
+              ["Advanced assumptions", roiFields.slice(14)],
+            ]
+          : ([
+              [
+                "Tuition",
+                costFields.filter((f) =>
+                  [
+                    "years",
+                    "admission",
+                    "tuition",
+                    "tuition2",
+                    "tuition3",
+                    "tuition4",
+                    "scholarship",
+                  ].includes(f[0]),
+                ),
+              ],
+              [
+                "Living expenses",
+                costFields.filter((f) =>
+                  [
+                    "accommodationYears",
+                    "hostel",
+                    "mess",
+                    "personal",
+                    "travel",
+                  ].includes(f[0]),
+                ),
+              ],
+              [
+                "Additional costs",
+                costFields.filter((f) =>
+                  ["parallel", "transport", "equipment", "deposit"].includes(
+                    f[0],
+                  ),
+                ),
+              ],
+              [
+                "Advanced assumptions",
+                costFields.filter((f) => f[0] === "inflation"),
+              ],
+            ] as [string, Field[]][])
+        ) as [string, Field[]][]).map(([title, group]) => (
+          <fieldset className="finance-group" key={title}>
+            <legend>{title}</legend>
+            <div className="grid two">
+              {group.map(([name, label, value, min = 0, max = 1000000000]) => (
+                <label key={name}>
+                  {label}
+                  <input
+                    name={name}
+                    type="number"
+                    defaultValue={value}
+                    min={min}
+                    max={max}
+                    step="1"
+                    required
+                  />
+                  {max <= 200 && (
+                    <input
+                      type="range"
+                      aria-label={label + " slider"}
+                      data-slider={name}
+                      min={min}
+                      max={max}
+                      step="1"
+                      defaultValue={value}
+                    />
+                  )}
+                  <small data-formatted={name} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
         {roi ? (
           <>
             <label>
               Comparison horizon from start
-              <select name="horizon">
+              <select name="horizon" defaultValue="10">
                 <option>3</option>
                 <option>5</option>
                 <option>10</option>
+                <option>15</option>
+                <option>20</option>
               </select>
             </label>
             <label>
@@ -356,11 +434,9 @@ export function CollegeTool({ roi = false }: { roi?: boolean }) {
               <select name="scenario">
                 <option value="1">Base (your inputs)</option>
                 <option value=".8">
-                  Conservative (80% of entered earnings)
+                  Conservative (editable)
                 </option>
-                <option value="1.2">
-                  Optimistic (120% of entered earnings)
-                </option>
+                <option value="1.2">Optimistic (editable)</option>
               </select>
             </label>
           </>
@@ -385,6 +461,11 @@ export function CollegeTool({ roi = false }: { roi?: boolean }) {
         </div>
         <div data-financial-result aria-live="polite" />
         <div data-financial-chart />
+        {!roi && (
+          <button type="button" data-transfer-cost>
+            Use this result in ROI calculator
+          </button>
+        )}
         <label className="save-finance">
           <input type="checkbox" data-save-finance /> Remember my inputs on this
           device (optional)
@@ -392,7 +473,7 @@ export function CollegeTool({ roi = false }: { roi?: boolean }) {
       </form>
       <p className="fine">
         {roi
-          ? "Net cumulative earnings subtract education costs and living expenses from take-home earnings. The time horizon starts at enrolment for both pathways. Break-even is the first modelled year with non-negative cumulative cash flow. Comparative ROI is the cumulative difference divided by positive incremental education cost."
+          ? "Education costs are assumed paid at enrolment; no financing, investment returns, taxes beyond take-home salary, or deposit recovery is modelled. A tuition scholarship applies only to the specified tuition portion. Net cumulative earnings subtract education costs and living expenses from take-home earnings. The time horizon starts at enrolment for both pathways. Break-even is the first modelled year with non-negative cumulative cash flow. Comparative ROI is the cumulative difference divided by positive incremental education cost."
           : "Net cost includes tuition after scholarship, living costs with annual inflation, admission and equipment. Refundable deposits are shown separately and added only to cash required."}
       </p>
       <Share />

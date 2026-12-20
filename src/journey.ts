@@ -87,30 +87,47 @@ export type RoiInputs = {
   alternativeCost: number;
   alternativeYears: number;
   alternativeAnnual: number;
+  tuitionPortion?: number;
+  alternativeGrowth?: number;
+  alternativeSearch?: number;
+  alternativeExpenses?: number;
 };
 export function collegeRoi(i: RoiInputs) {
-  const investment = i.cost * (1 - i.scholarship / 100);
+  const investment =
+    i.cost -
+    (Math.min(i.cost, i.tuitionPortion ?? i.cost) * i.scholarship) / 100;
   const points = Array.from({ length: i.horizon + 1 }, (_, year) => {
-    const earnings = (annual: number, duration: number, delay: number) => {
+    const earnings = (
+      annual: number,
+      duration: number,
+      delay: number,
+      growth = i.growth,
+      expenses = i.expenses,
+    ) => {
       const postStudyMonths = Math.max(0, year * 12 - duration * 12);
       const months = Math.max(0, postStudyMonths - delay);
       return (
         Array.from(
           { length: months },
           (_, m) =>
-            (annual * (1 + i.growth / 100) ** Math.floor(m / 12) -
-              i.expenses * 12) /
+            (annual * (1 + growth / 100) ** Math.floor(m / 12) -
+              expenses * 12) /
             12,
         ).reduce((a, b) => a + b, 0) -
-        Math.min(delay, postStudyMonths) * i.expenses
+        Math.min(delay, postStudyMonths) * expenses
       );
     };
     return {
       year,
       primary: earnings(i.annual, i.years, i.search) - investment,
       alternative:
-        earnings(i.alternativeAnnual, i.alternativeYears, i.search) -
-        i.alternativeCost,
+        earnings(
+          i.alternativeAnnual,
+          i.alternativeYears,
+          i.alternativeSearch ?? i.search,
+          i.alternativeGrowth ?? i.growth,
+          i.alternativeExpenses ?? i.expenses,
+        ) - i.alternativeCost,
     };
   });
   const incremental = investment - i.alternativeCost;

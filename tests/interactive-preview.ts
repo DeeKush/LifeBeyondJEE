@@ -38,7 +38,7 @@ const errors: string[] = [];
 page.on("pageerror", (e) => errors.push(e.message));
 mkdirSync("qa", { recursive: true });
 const issues: string[] = [];
-for (const width of [390, 1440, 320]) {
+for (const width of [390, 1440, 320, 768]) {
   await page.setViewportSize({ width, height: 844 });
   for (const p of pages) {
     await page.goto("https://preview.test" + p.path);
@@ -57,6 +57,7 @@ for (const width of [390, 1440, 320]) {
         "/tools/college-cost-calculator",
         "/tools/college-roi-calculator",
         "/nset-registration-guide",
+        "/mentorship",
       ].includes(p.path)
     ) {
       await page.screenshot({
@@ -105,6 +106,28 @@ assert.match(
   await page.locator("[data-financial-result]").innerText(),
   /Comparative ROI/,
 );
+await page.goto("https://preview.test/tools/college-cost-calculator");
+await page.locator("[data-cost-preset]").selectOption("cs");
+assert.match(await page.locator("[data-financial-result]").innerText(), /23,88,000/);
+await page.locator("[data-transfer-cost]").click();
+await page.waitForURL("**/college-roi-calculator");
+assert.equal(await page.locator("[name=cost]").inputValue(),"2388000");
+assert.equal(await page.locator("[name=scholarship]").inputValue(),"0");
+assert.equal(await page.locator("[data-financial-chart] svg").count(),1);
+await page.locator("[name=tuitionPortion]").fill("99999999");
+assert.match(await page.locator("[data-financial-result]").innerText(),/Enter valid values/);
+await page.goto("https://preview.test/nset-registration-guide");
+await page.locator("details").filter({has:page.locator("[data-help-topic]")}).locator("summary").click();
+await page.locator("[data-help-topic]").selectOption("Payment");
+assert.match(await page.locator("[data-help-message]").inputValue(),/payment status/);
+await page.goto("https://preview.test/mentorship");
+assert.ok(await page.locator(".mentor-portrait").isVisible());
+assert.equal(await page.evaluate(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches),true);
+await page.keyboard.press("Tab");
+assert.ok(await page.locator(":focus").count());
+await page.addScriptTag({content:"Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>{window.copiedUrl=v;}}})"});
+await page.locator("[data-share-copy]").first().click();
+assert.equal(await page.evaluate(()=>Reflect.get(window,"copiedUrl")),"https://lifebeyondjee.in/mentorship");
 console.log("Browser errors", errors, "Layout/accessibility findings", issues);
 assert.deepEqual(errors, []);
 assert.deepEqual(issues, []);

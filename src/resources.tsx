@@ -1,3 +1,4 @@
+import archiveResources from "./archive-resources.json";
 import {
   ResourceFilters,
   Checklist,
@@ -30,7 +31,7 @@ type Resource = {
   title: string;
   creator: string;
   href: string;
-  kind: "video" | "guide" | "pdf";
+  kind: "video" | "guide" | "pdf" | "recording";
   description: string;
   duration?: number;
   year?: number;
@@ -284,6 +285,8 @@ export const resourceGroups: {
   },
 ];
 
+for(const item of archiveResources){const group=resourceGroups.find(g=>g.id===item.group);if(group)group.items.push({...item,kind:item.kind as Resource["kind"]});}
+
 function durationLabel(seconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -303,7 +306,7 @@ function ResourceCard({
   resource: Resource;
   category: string;
 }) {
-  const Icon = resource.kind === "video" ? Play : BookOpen;
+  const Icon = ["video","recording"].includes(resource.kind) ? Play : BookOpen;
   const external = resource.href.startsWith("https://");
   return (
     <li
@@ -319,7 +322,7 @@ function ResourceCard({
           <span>
             {resource.kind === "video"
               ? "Free video"
-              : resource.kind === "pdf"
+              : resource.kind === "recording" ? "Historical recording" : resource.kind === "pdf"
                 ? "Official PDF"
                 : "Free guide"}
           </span>

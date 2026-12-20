@@ -226,3 +226,15 @@ test("college estimates account for deposits, scholarships and accommodation yea
   assert.equal(roi.breakEven, 2);
   assert.equal(roi.comparative, null);
 });
+test("ROI independent assumptions, tuition-only scholarships and no break-even", () => {
+  const result=collegeRoi({cost:1000000,tuitionPortion:400000,scholarship:50,years:4,annual:0,growth:0,search:12,expenses:10000,horizon:10,alternativeCost:200000,alternativeYears:2,alternativeAnnual:240000,alternativeGrowth:0,alternativeSearch:0,alternativeExpenses:5000});
+  assert.equal(result.points[0].primary,-800000);
+  assert.equal(result.final.primary,-1520000);
+  assert.equal(result.final.alternative,1240000);
+  assert.equal(result.breakEven,undefined);
+});
+test("ROI zero investment and delayed income",()=>{
+  const result=collegeRoi({cost:0,tuitionPortion:0,scholarship:0,years:2,annual:120000,growth:0,search:12,expenses:5000,horizon:5,alternativeCost:0,alternativeYears:1,alternativeAnnual:0,alternativeGrowth:0,alternativeSearch:0,alternativeExpenses:0});
+  assert.equal(result.final.primary,60000);
+  assert.equal(result.comparative,null);
+});

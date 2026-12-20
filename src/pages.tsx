@@ -285,6 +285,7 @@ function OfferPage({ o }: { o: Offer }) {
         </div>
         <a
           className="button"
+          data-offer-apply
           href={published && o.referralUrl ? o.referralUrl : o.officialInfoUrl}
           rel={published ? "sponsored noopener" : undefined}
         >
@@ -891,8 +892,7 @@ export const pages: Page[] = [
       "Book a 1:1 session with a current SST student for NSET preparation, interview guidance, college selection, fees and honest Scaler student insights.",
     body: (
       <>
-        <MentorshipPage />
-        <MentorFinder />
+        <MentorshipPage finder={<MentorFinder />} />
       </>
     ),
   },
