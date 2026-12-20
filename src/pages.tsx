@@ -39,6 +39,7 @@ import {
   registration,
   review,
   faq,
+  sstStudentDirectory,
   type Offer,
 } from "./model";
 import { articles } from "./articles";
@@ -249,7 +250,7 @@ function OfferPage({ o }: { o: Offer }) {
           <strong>{o.provider}</strong>
           {published ? (
             <>
-              <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application or chosen course. {prep ? "Open the referral link and check the ₹500 discount on eligible courses in the order summary." : "Scaler's official learner referral policy offers eligible applicants 50% off the ₹1,000 NSET application fee."}</p>
+              <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application or chosen course. {prep ? "Open the referral link and check the ₹500 discount on eligible courses in the order summary." : "Scaler's official learner referral policy offers eligible applicants ₹500 off the ₹1,000 NSET application fee (50%)."}</p>
               <CopyCode o={o} />
               <p>
                 <strong>{benefit(o)}</strong>
@@ -322,14 +323,15 @@ function OfferPage({ o }: { o: Offer }) {
             <p>
               <a href={delta.officialInfoUrl}>Delta Education</a> lists these
               course fees, rechecked on 20 December 2026. The example totals use the{" "}
-              {money(o.discount!)} owner-provided referral reduction. The public course pages establish the listed prices. Confirm your eligibility and actual deduction at checkout before enrolling.
+              {money(o.discount!)} reduction in the referral programme terms supplied by our founder on 20 December 2026. Public course pages establish the listed prices. Confirm your actual discount at checkout. Referral rates and eligibility can change.
             </p>
             <table>
               <thead>
                 <tr>
                   <th>Course</th>
                   <th>Base fee</th>
-                  <th>Example total</th>
+                  <th>Example total after referral</th>
+                  <th>Referrer commission</th>
                 </tr>
               </thead>
               <tbody>
@@ -338,10 +340,12 @@ function OfferPage({ o }: { o: Offer }) {
                     <th>{c.name}</th>
                     <td>{money(c.standardPrice)}</td>
                     <td>{money(c.discountedPrice)}</td>
+                    <td>{money(c.referrerCommission)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <p className="fine">The programme terms currently list a ₹500 discount for the referred student on each eligible course. LifeBeyondJEE may earn ₹300, ₹500 or ₹750 depending on the course purchased. Commission rates at the time of purchase determine actual earnings.</p>
             <h2>Which Delta course fits your preparation?</h2>
             <p>
               Delta describes Elevate as interview practice, Achiever as mock
@@ -356,6 +360,10 @@ function OfferPage({ o }: { o: Offer }) {
               <a href={pattern}>free NSET practice questions</a> before buying a
               full course.
             </p>
+            <h2>My NSET preparation experience</h2>
+            <p className="fine">Deepak Kushwaha, current SST student and LifeBeyondJEE founder</p>
+            <blockquote>Most of my preparation was for JEE, so for NSET I mainly solved previous-year questions and practised with the resources Scaler provided. I was particularly curious about how the AI interview and the human interview would work. I did not take a paid preparation course because I was unaware of those options at the time. If I had known about a programme such as Delta with one-to-one mentoring, I would have considered it for interview preparation.</blockquote>
+            <p>This is my personal preparation experience. I did not enrol in Delta, so I cannot evaluate its teaching or outcomes from first-hand use. Start with our <a href={resourceHubPath + "#interview-practice"}>free AI and human interview practice checklist</a> and compare current course features independently.</p>
             <h2>Is paid preparation worth it?</h2>
             <p>
               Try one timed mock and list the questions you couldn’t finish. If
@@ -376,6 +384,8 @@ function OfferPage({ o }: { o: Offer }) {
               confirm that a particular code will work.
               The public fee and learner referral policy were rechecked on 20 December 2026.
             </p>
+            <h3>Speak with current SST students</h3>
+            <p>Ask about student life and the admissions journey through the <a href={sstStudentDirectory}>official SST student directory</a>. Use the official admissions team for questions about your application or final fee.</p>
             <h3>January 2027 intake</h3>
             <p>The official application deadline is 9 January 2027 at 11:59 pm IST, and the NSET date is 10 January. Review the <a href={admission}>current admission requirements</a> before starting the application.</p>
           </>
@@ -413,6 +423,7 @@ function OfferPage({ o }: { o: Offer }) {
           </>
         )}
         <h2>Common questions</h2>
+        {prep && <details><summary>How much can I save with DEEP2894?</summary><p>The supplied Delta referral terms list ₹500 off Elevate, Achiever and Elite for eligible referred students. The referrer may earn up to ₹750 on an Elite purchase. Verify the student discount on your order summary before payment.</p></details>}
         {!business && <>
           <details>
             <summary>{prep ? "Where do I enter the Delta Education referral code?" : "Where do I enter the Scaler NSET referral code?"}</summary>
@@ -620,7 +631,7 @@ export const pages: Page[] = [
     description: showsCode(state(o))
       ? o === sst
         ? `Copy Scaler NSET referral code ${o.code} for ${o.discount}% off eligible 2027 application fees. See where to enter it and confirm your total before paying.`
-        : `Copy ${o.title} referral code ${o.code} for ${benefit(o)}. Compare fees and check your discount at checkout.`
+        : `Use Delta Education referral code ${o.code} for ₹500 off eligible Elevate, Achiever or Elite courses. Compare NSET preparation fees and features before enrolling.`
       : "Check " +
         o.summary +
         " referral status and official programme information.",
@@ -904,6 +915,8 @@ export const pages: Page[] = [
         start with the <a href={faq}>NSET FAQ</a>. For individual questions,
         explore <a href="/mentorship">student mentorship</a>.
       </p>
+      <h2>Talk to current SST students</h2>
+      <p>The <a href={sstStudentDirectory}>official SST student directory</a> helps prospective students find current students and learn about life at Scaler School of Technology.</p>
       <h2>How we stay independent</h2>
       <p>
         We don’t represent Scaler or Delta. A qualifying referral may earn us a
@@ -981,6 +994,9 @@ export const pages: Page[] = [
         Copying a code or following a link doesn’t establish a completed
         referral. Providers decide who qualifies, what you pay and whether a
         benefit applies. Always check the final total before payment.
+      </p>
+      <p>
+        Based on Delta referral programme terms supplied by our founder on 20 December 2026, eligible course purchases provide ₹500 off for the student. LifeBeyondJEE may receive ₹300 for Elevate, ₹500 for Achiever or ₹750 for Elite. Rates can change.
       </p>
       <p>
         You can go straight to{" "}

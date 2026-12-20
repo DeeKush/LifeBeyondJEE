@@ -39,20 +39,25 @@
         {
           "name": "Elevate",
           "standardPrice": 2999,
-          "discountedPrice": 2499
+          "discountedPrice": 2499,
+          "referrerCommission": 300
         },
         {
           "name": "Achiever",
           "standardPrice": 5999,
-          "discountedPrice": 5499
+          "discountedPrice": 5499,
+          "referrerCommission": 500
         },
         {
           "name": "Elite",
           "standardPrice": 7999,
-          "discountedPrice": 7499
+          "discountedPrice": 7499,
+          "referrerCommission": 750
         }
       ],
-      "accent": "blue"
+      "accent": "blue",
+      "referralTermsDate": "2026-12-20",
+      "referralTermsSource": "owner-provided program terms"
     },
     {
       "id": "ssb-ug",

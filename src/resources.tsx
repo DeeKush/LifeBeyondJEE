@@ -419,10 +419,7 @@ function DeltaOption({ copyDelta }: { copyDelta: ReactNode }) {
         <div className="resource-discount">
           <h3>{money(delta.discount!)} off eligible Delta courses</h3>
           <p>
-            LifeBeyondJEE provides this referral code. Delta's public course
-            pages did not confirm the ₹500 reduction when checked on 19 December
-            2026. Confirm eligibility and the final discount at checkout before
-            paying.
+            The referral programme terms supplied by our founder on 20 December 2026 list ₹500 off each eligible Delta course. Confirm the current terms and final discount at checkout before paying.
           </p>
           {copyDelta}
           <div className="actions">
@@ -566,6 +563,19 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
                   2/6 = <strong>1/3.</strong>
                 </p>
               </details>
+            </div>
+          )}
+          {group.id === "interviews" && (
+            <div className="resource-drill" id="interview-practice">
+              <h3>Free AI and human interview practice checklist</h3>
+              <p>These are original exercises for explaining your thinking. They are practice prompts, not questions from a live NSET interview. Scaler describes AI and human interview stages in its <a href={sst.officialInfoUrl}>official admission process</a>.</p>
+              <ol>
+                <li><strong>Introduction (60 seconds).</strong> Explain why you are interested in the programme, one specific activity that shaped your interests and what you hope to learn.</li>
+                <li><strong>AI-style explanation (90 seconds).</strong> Record yourself answering: Why does the shortest route from a point 6 km east and 8 km north have length 10 km? State the assumption that the directions are perpendicular, show the calculation and check the units.</li>
+                <li><strong>Human-style follow-up.</strong> Explain why the same answer would change if the two paths met at a different angle. Describe what information you would need and how you would find the distance.</li>
+                <li><strong>Review your answer.</strong> Check that you answered the question directly, stated an assumption, explained your steps and interrupted yourself when a calculation looked wrong. Repeat without reading a script.</li>
+              </ol>
+              <p>If you want feedback from another person, compare <a href={"/" + delta.slug}>Delta's interview practice tiers</a> or explore <a href="/mentorship">independent student mentoring</a>. Features and availability depend on the chosen course or session.</p>
             </div>
           )}
           {group.id === "exam-preparation" && (

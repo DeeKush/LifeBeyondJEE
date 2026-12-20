@@ -12,6 +12,7 @@ import {
   sstScholarships,
   sstDegree,
   sstCampus,
+  sstStudentDirectory,
 } from "./model";
 import type { ReactNode } from "react";
 export const articles: {
@@ -34,6 +35,7 @@ export const articles: {
       { label: "Scaler FAQs", url: sst.officialFaqUrl! },
       { label: "2027 fee structure", url: sstFees },
       { label: "Scholarships", url: sstScholarships },
+      { label: "Official SST student directory", url: sstStudentDirectory },
     ],
     sections: [
       [
@@ -95,6 +97,7 @@ export const articles: {
         "Scholarships and costs",
         <>
           <p>Scaler describes merit-based scholarships assessed on academic results and achievements, as well as merit-cum-need-based support for qualifying financial circumstances. The current FAQ states that the latter considers families earning under ₹5 lakh annually and requires supporting evidence. Scholarship awards are subject to evaluation and apply to tuition fees; they are separate from a referral discount on the application fee.</p>
+          <p>Speak with current students through the <a href={sstStudentDirectory}>official SST student directory</a> to ask about day-to-day study and living arrangements.</p>
           <p>Check the <a href={sstScholarships}>current scholarship criteria</a> and fill out the official dashboard profile. Read our <a href={review}>SST student review and cost breakdown</a> before comparing offers.</p>
         </>,
       ],
@@ -112,6 +115,8 @@ export const articles: {
       { label: "Scaler FAQs and applicant practice toolkit", url: sst.officialFaqUrl! },
     ],
     sections: [
+      ["How I prepared for NSET", <><p className="fine">Deepak Kushwaha, current SST student</p><p>I had already prepared for JEE, so my NSET preparation focused mainly on previous-year questions and Scaler-provided resources. The AI and human interviews were the stages I was most curious about. I recommend practising how you explain your thought process aloud, as well as solving questions under time pressure.</p><p>I was unaware of paid coaching options and did not use one. Explore <a href="/nset-preparation-resources">free NSET preparation materials</a> first, and decide whether you would benefit from extra interview practice or one-to-one feedback.</p></>],
+
       [
         "Question format",
         <>

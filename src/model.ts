@@ -96,6 +96,7 @@ export const sstProgramme = "https://www.scaler.com/school-of-technology/";
 export const sstFees = sst.officialInfoUrl + "#fees";
 export const sstScholarships = sst.officialInfoUrl + "#scholarship";
 export const sstDegree = "https://www.scaler.com/school-of-technology/certification";
+export const sstStudentDirectory = "https://www.scaler.com/school-of-technology/alum-directory/";
 export const sstCampus = "https://www.scaler.com/school-of-technology/campus-life/";
 export const admission = "/guides/scaler-nset-admission",
   pattern = "/guides/nset-syllabus-exam-pattern",
