@@ -93,8 +93,9 @@ test("static SEO, publication and internal links", () => {
     }
     assert.equal(
       sitemap.includes("<loc>" + domain + p.path + "</loc>"),
-      !p.hidden,
+      !p.hidden && !p.toolPending,
     );
+    if (p.toolPending) assert.match(html, /noindex,follow/);
     if (!p.hidden) JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1]);
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)/g))
       assert.ok(

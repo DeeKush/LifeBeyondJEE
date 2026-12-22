@@ -20,11 +20,13 @@ export const articles: {
   title: string;
   category: string;
   description: string;
+  modified?: string;
   sources: { label: string; url: string }[];
   sections: [string, ReactNode][];
 }[] = [
   {
     path: admission,
+    modified: "2026-12-22",
     title: "Scaler NSET 2027 registration, eligibility and dates",
     category: "Admissions",
     description:
@@ -80,7 +82,7 @@ export const articles: {
         "January timeline",
         <>
           <table>
-            <caption>January 2027 intake, as listed on 19 December 2026</caption>
+            <caption>January 2027 intake, checked 22 December 2026 (IST)</caption>
             <thead><tr><th scope="col">Milestone</th><th scope="col">Date</th></tr></thead>
             <tbody>
               <tr><th scope="row">Application deadline</th><td>9 Jan, 11:59 pm</td></tr>
@@ -90,7 +92,7 @@ export const articles: {
               <tr><th scope="row">Final offer</th><td>16 Jan</td></tr>
             </tbody>
           </table>
-          <p>Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. Use the <a href={registration}>registration checklist</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
+          <p>Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. Use the <a href={registration}>registration checklist and application troubleshooting guide</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
         </>,
       ],
       [
@@ -235,16 +237,29 @@ export const articles: {
   },
   {
     path: registration,
-    title: "NSET registration checklist",
+    modified: "2026-12-22",
+    title: "Scaler NSET 2027 registration and application checklist",
     category: "Admissions",
     description:
-      "Keep your school records, an accessible email account and your preferred test date handy before opening the application.",
+      "Register for Scaler NSET by 9 January 2027 at 11:59 pm IST. Check eligibility, application steps, payment and test slot before the 10 January test.",
     sources: [
       { label: "2027 SST January admissions", url: sst.officialInfoUrl },
       { label: "Official NSET 2027 preparation guide (PDF)", url: pdf },
       { label: "Scaler FAQs", url: sst.officialFaqUrl! },
     ],
     sections: [
+      [
+        "How to register for NSET 2027",
+        <>
+          <p>Open the <a href={sst.officialInfoUrl}>official Scaler SST admissions page</a> and choose the January intake. Scaler lists a birth date on or after 1 July 2007 and at least 60% in Class XII Mathematics as eligibility requirements.</p>
+          <ol>
+            <li>Create or sign into your own applicant account and complete the personal and academic details.</li>
+            <li>Review the application fee and any eligible learner referral reduction, then complete the payment in the official portal.</li>
+            <li>Complete the video essay and follow the dashboard instructions for the test and interviews.</li>
+            <li>Save your submission confirmation and check your assigned slot before the exam.</li>
+          </ol>
+        </>,
+      ],
       [
         "Before you begin",
         <p>
@@ -269,6 +284,24 @@ export const articles: {
         <>
           <p>Confirm the application shows as submitted. Check the video essay and slot status separately. Record the date, start time and device requirements. Scaler's FAQ directs registered applicants to the NSET preparation toolkit. Read the <a href={pdf}>official NSET 2027 PDF</a> and use our <a href={pattern}>syllabus, practice questions and study plan</a> to prepare.</p>
           <p>Check your invitation before test day: the 2027 guide states the test is an online proctored, 90-minute assessment. Older brochures may contain different timing.</p>
+        </>,
+      ],
+      [
+        "Troubleshooting the NSET application",
+        <>
+          <p>Use this checklist if your application cannot move to the next step. Scaler admissions can confirm account-specific issues and eligibility.</p>
+          <table>
+            <caption>Common application problems and next steps</caption>
+            <thead><tr><th scope="col">Problem</th><th scope="col">What to check</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Login or verification</th><td>Check the email or phone used to register, spam folder and official portal instructions. Keep verification codes private.</td></tr>
+              <tr><th scope="row">Academic details unclear</th><td>Compare the form with your marksheet and ask admissions before entering an estimated result or selecting an equivalence.</td></tr>
+              <tr><th scope="row">Referral discount missing</th><td>Check the <a href={"/" + sst.slug}>eligible fee reduction</a> and contact admissions before completing payment if the amount is unexpected.</td></tr>
+              <tr><th scope="row">Payment deducted but pending</th><td>Save the transaction reference privately and confirm your payment status with admissions and your payment provider before paying again.</td></tr>
+              <tr><th scope="row">Test slot or essay incomplete</th><td>Reopen the applicant dashboard, review the outstanding requirements and ask the official team about the deadline or assigned slot.</td></tr>
+            </tbody>
+          </table>
+          <p>Once your slot is confirmed, use the <a href="/nset-preparation-resources">free preparation library</a> to study mathematics, reasoning and interviews.</p>
         </>,
       ],
     ],

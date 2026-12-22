@@ -743,7 +743,7 @@ const degreeGuides: Page[] = [
   editorial(
     "/guides/iit-madras-bs-at-sst",
     "IIT Madras BS pathway alongside SST",
-    "IIT Madras offers a separate BS in Data Science and Applications with online coursework and in-person quizzes. SST students considering it must satisfy IIT Madras's own admission and completion requirements.",
+    "Explore the IIT Madras BS in Data Science alongside SST, including independent admission, fees, online coursework and in-person assessments.",
     [
       [
         "Qualification and entry",
@@ -790,7 +790,7 @@ const degreeGuides: Page[] = [
   ),
   editorial(
     "/guides/bits-pilani-degree-at-sst",
-    "BITS Pilani computer science degree alongside SST",
+    "BITS Pilani CS degree alongside SST",
     "BITS Pilani offers an online BSc in Computer Science and an optional fourth-year honours track. This is a separate university programme from SST's certificate.",
     [
       [
@@ -832,6 +832,7 @@ export const v2Pages: Page[] = [
   {
     path: "/colleges",
     title: "Explore engineering college options",
+    modified: "2026-12-22",
     description:
       "Compare college qualifications, admissions, costs and student experience using independent guides.",
     body: (
@@ -856,13 +857,24 @@ export const v2Pages: Page[] = [
             ],
           ]}
         />
+        <section className="note">
+          <h2>How to choose an engineering college in India</h2>
+          <p>Build a shortlist from programmes you can realistically enter and afford. Compare the actual qualification, curriculum and total four-year expenses. If you are considering a new-age computer science programme, ask which institution awards the credential and what separate enrolment or examinations are required.</p>
+          <ul>
+            <li>Check the college's current admission route and your eligibility using the <a href="/exams">engineering entrance exam guide</a>.</li>
+            <li>Compare tuition, housing, food, university fees and refundable deposits with the <a href={cost}>college cost calculator</a>.</li>
+            <li>Review actual student projects, the published curriculum and career outcome methodology. Ask how many students the reported figures represent.</li>
+            <li>Compare alternatives using the <a href="/tools/college-roi-calculator">education ROI calculator</a> with your own income and cost assumptions.</li>
+          </ul>
+          <p>If a programme requires parallel degree enrolment, read the <a href="/guides/sst-degree-options">qualification comparison</a> and confirm the awarding institution's policies before deciding. Review the offer and refund terms before paying a deposit.</p>
+        </section>
         <CommunityCTA />
       </>
     ),
   },
   {
     path: hub,
-    title: "Scaler School of Technology: independent guide",
+    title: "Scaler School of Technology student guide",
     description:
       "Explore SST admissions, university degree options, 2027 fees, hostel life, internships and parent questions from an independent student resource.",
     body: (
@@ -953,15 +965,18 @@ export const v2Pages: Page[] = [
   },
   {
     path: "/exams",
-    title: "Exam guides and preparation",
+    title: "Engineering entrance exams beyond JEE 2027",
+    searchTitle: "Engineering Entrance Exams Other Than JEE 2027",
+    modified: "2026-12-22",
     description:
-      "Find current NTA JEE Main 2027 and Scaler NSET preparation guides, exam dates and free practice tools.",
+      "Compare Indian engineering admission routes for 2027, including JEE Main, NSET, BITSAT, VITEEE and new-age college entrance tests.",
     body: (
       <>
-        <h1>Prepare for entrance exams</h1>
+        <h1>Engineering entrance exams beyond JEE 2027</h1>
         <p className="lead">
-          Use official dates and preparation resources to build your next study
-          plan.
+          Indian engineering applicants can consider JEE Main alongside
+          university-specific tests such as BITSAT and VITEEE, and entrance
+          tests for technology-focused colleges such as NSET and NSAT.
         </p>
         <LinkCards
           items={[
@@ -979,6 +994,24 @@ export const v2Pages: Page[] = [
             ["Exam calendar", "/exams/calendar", "Published exam dates."],
           ]}
         />
+        <section className="note" id="exam-alternatives">
+          <h2>Which entrance exams can you take besides JEE?</h2>
+          <table>
+            <caption>Example admission routes and official information, checked 22 December 2026</caption>
+            <thead><tr><th scope="col">Exam</th><th scope="col">Admission pathway</th><th scope="col">Current information</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">JEE Main</th><td>Engineering admission through participating institutions and eligibility for JEE Advanced.</td><td><a href="/exams/jee-main-2027">2027 guide</a> and <a href="https://examination.nta.gov.in/exams/jee/">NTA</a>.</td></tr>
+              <tr><th scope="row">BITSAT</th><td>BITS Pilani first-degree admission route.</td><td><a href="https://admissions.bits-pilani.ac.in/">Official BITS admissions</a>. Confirm the 2027 application calendar.</td></tr>
+              <tr><th scope="row">VITEEE</th><td>Engineering admission to VIT institutions through the exam and counselling.</td><td><a href="https://viteee.vit.ac.in/">Official 2027 VITEEE</a> lists 31 March as its application deadline.</td></tr>
+              <tr><th scope="row">Scaler NSET</th><td>SST test and interviews, with a published fast-track route for eligible candidates.</td><td><a href={admission}>January 2027 admission guide</a> and <a href={sst.officialInfoUrl}>Scaler admissions</a>.</td></tr>
+              <tr><th scope="row">Newton NSAT</th><td>Newton School of Technology admission route.</td><td><a href="https://www.newtonschool.co/newton-school-of-technology-nst/nsat">Official NSAT 2027 information</a>.</td></tr>
+              <tr><th scope="row">Polaris PAT</th><td>Polaris School of Technology admission information.</td><td><a href="https://polariscampus.com/admissions">Official admissions</a>. Confirm dates for the current intake.</td></tr>
+            </tbody>
+          </table>
+          <h3>How should you prioritise preparation?</h3>
+          <p>Keep your JEE and board preparation on schedule, particularly physics, chemistry and mathematics. Add institution-specific aptitude or interview practice once you understand each test. Record separate deadlines, exam fees, eligibility and counselling requirements. Compare the exact qualification and total cost in the <a href="/colleges">college decision guide</a> before choosing where to apply.</p>
+          <p>For January NSET, use the <a href={resource}>free preparation resources</a> and the <a href="/nset-registration-guide">registration checklist</a>. Check each provider for updated rules and dates before making an application.</p>
+        </section>
       </>
     ),
   },
@@ -1072,7 +1105,7 @@ export const v2Pages: Page[] = [
   editorial(
     "/guides/sst-degree-options",
     "Understanding SST's degree pathways",
-    "SST describes its own programme certificate separately from university degrees pursued independently in parallel. Confirm every qualification and its admission requirements before accepting an offer.",
+    "Compare SST's programme certificate with independent IIT Madras and BITS Pilani degree pathways, entry requirements and separate fees.",
     [
       [
         "Direct answer",
@@ -1178,7 +1211,7 @@ export const v2Pages: Page[] = [
   ),
   editorial(
     "/guides/sst-parent-guide",
-    "SST parent guide: questions before accepting an offer",
+    "SST parent guide: before accepting an offer",
     "Evaluate the qualification, full cost, residency, evidence of career outcomes and alternatives before committing funds.",
     [
       [
@@ -1258,7 +1291,7 @@ export const v2Pages: Page[] = [
   ),
   editorial(
     "/guides/sst-internships-and-placements",
-    "SST internships and placements: what to check",
+    "SST internships and placement questions",
     "Scaler describes one year of mandatory industry immersion in its programme. A placement outcome or paid internship is not guaranteed by this description.",
     [
       [
@@ -1332,7 +1365,8 @@ export const v2Pages: Page[] = [
   })),
   {
     path: "/application-discounts",
-    title: "Application discounts and referral information",
+    title: "Application discounts and referral codes",
+    modified: "2026-12-22",
     description:
       "Find relevant referral information for eligible Scaler NSET applications and Delta Education preparation courses, with transparent terms.",
     body: (
@@ -1356,6 +1390,11 @@ export const v2Pages: Page[] = [
             ],
           ]}
         />
+        <section className="note">
+          <h2>What should you check before paying an application fee?</h2>
+          <p>Confirm the provider and intake, the base fee or course price, and the final amount shown in its payment portal. An application discount relates to that individual transaction. College tuition scholarships have separate criteria and should be documented in the admission offer before you rely on them in your budget.</p>
+          <p>Eligible Scaler NSET learner referrals may reduce the application fee. Delta Education's separate programme applies to eligible preparation course purchases. If a referral reduction does not appear, confirm the current terms with the provider before paying. Use the <a href="/tools/fee-savings-calculator">fee savings calculator</a> to check the arithmetic and the <a href={resource}>free NSET resources</a> to decide whether paid preparation is useful for you.</p>
+        </section>
         <p>
           <a href="/referral-disclosure">Referral disclosure</a>
         </p>

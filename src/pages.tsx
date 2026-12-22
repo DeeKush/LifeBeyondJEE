@@ -289,6 +289,8 @@ function OfferPage({ o }: { o: Offer }) {
             <p>Ask about student life and the admissions journey through the <a href={sstStudentDirectory}>official SST student directory</a>. Use the official admissions team for questions about your application or final fee.</p>
             <h3>January 2027 intake</h3>
             <p>The official application deadline is 9 January 2027 at 11:59 pm IST, and the NSET date is 10 January. Review the <a href={admission}>current admission requirements</a> before starting the application.</p>
+            <h3 id="referral-eligibility">Who is eligible for the NSET application discount?</h3>
+            <p>Scaler's FAQ describes the 50% application fee reduction for eligible learner referrals. The January SST intake separately requires birth on or after 1 July 2007 and at least 60% in Class XII Mathematics. Use <a href={sst.officialInfoUrl}>official Scaler admissions</a> to confirm both applicant eligibility and the final fee before payment. Read the <a href={registration}>NSET registration and troubleshooting guide</a> for help with the application.</p>
           </>
         )}
         {!business && (
@@ -541,7 +543,7 @@ export const pages: Page[] = [
         o.summary +
         " referral status and official programme information.",
     offer: o,
-    ...(o !== ssb ? {modified:"2026-12-20"} : {}),
+    ...(o !== ssb ? {modified:o === sst ? "2026-12-22" : "2026-12-20"} : {}),
     hidden: o === ssb,
     body: (
       <>
@@ -602,21 +604,22 @@ export const pages: Page[] = [
       </>
     ),
   },
-  ...articles.map(({ title, path, description, sections, sources }) => ({
+  ...articles.map(({ title, path, description, sections, sources, modified }) => ({
     title,
     path,
     description,
+    modified,
     searchTitle:
       path === pattern
         ? "NSET Syllabus 2027: Exam Pattern & PDF | LifeBeyondJEE"
-        : path === admission ? "Scaler NSET 2027: Registration, Eligibility & Dates" : undefined,
+        : path === admission ? "Scaler NSET 2027: Eligibility, Dates & Admission" : path === registration ? "Scaler NSET Registration 2027: How to Apply" : undefined,
     article: true,
     articleSources: sources,
     body: (
       <>
         <h1>{title}</h1>
         <p className="lead">{description}</p>
-        <p className="fine">By LifeBeyondJEE · Reviewed {date}</p>
+        <p className="fine">By LifeBeyondJEE · Reviewed {modified ? <time dateTime={modified}>{new Date(modified).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"})}</time> : date}</p>
         <div className="split article">
           <article>
             {sections.map(([heading, content], i) => (
@@ -738,12 +741,14 @@ export const pages: Page[] = [
     path,
     title,
     description,
+    ...(i ? { modified: "2026-12-22" } : {}),
     body: (
       <>
         <h1>{title}</h1>
         <p className="lead">{description}</p>
         <Tool fee={!!i} />
         {!i && <PercentagePlus />}
+        {!!i && <section className="note"><h2>How to calculate a fee discount</h2><p>For a percentage discount, multiply the original fee by the discount percentage divided by 100. For a fixed discount, subtract the stated amount from the original fee. For example, a ₹1,000 fee with a 50% reduction leaves ₹500 payable. A ₹2,999 course with a fixed ₹500 reduction leaves ₹2,499 payable.</p><p>These are illustrative calculations. Confirm eligibility and the final payment with the provider. See the <a href="/application-discounts">application discount guide</a> and use the <a href="/tools/college-cost-calculator">college cost calculator</a> when comparing tuition and living expenses.</p></section>}
       </>
     ),
   })),

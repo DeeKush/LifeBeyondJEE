@@ -16,6 +16,7 @@ import { mentor, sessions, mentorshipFAQs } from "./mentorship";
 import { resourceGroups, resourceHubPath } from "./resources";
 // Editorial dates are independent of build time and offer rechecks.
 const modified = (p: Page) => p.modified ?? "2026-12-19";
+const indexable = (p: Page) => !p.hidden && !p.toolPending;
 const live = process.env.VERCEL_ENV === "production";
 const ga = process.env.VITE_GA_MEASUREMENT_ID || "G-8VY2KCD5JP";
 const nav = [
@@ -206,7 +207,7 @@ function Layout({ page: p }: { page: Page }) {
         )}
         <meta
           name="robots"
-          content={live && !p.hidden ? "index,follow" : "noindex,follow"}
+          content={live && indexable(p) ? "index,follow" : "noindex,follow"}
         />
         <link rel="canonical" href={url} />
         <link rel="icon" href="/logo-icon.svg" type="image/svg+xml" />
@@ -416,7 +417,7 @@ write(
   "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     pages
-      .filter((p) => !p.hidden)
+      .filter(indexable)
       .map(
         (p) =>
           "<url><loc>" +
