@@ -250,3 +250,16 @@ test("JEE marks and extra percentage edge cases", () => {
   assert.throws(()=>percentage("marks",1,0));
   assert.throws(()=>percentage("change",0,1));
 });
+
+test("Delta dashboard evidence and checkout guidance stay distinct", () => {
+  const html = readFileSync("dist/" + delta.slug + ".html", "utf8");
+  assert.match(html, /Last verified <time dateTime="2026-12-22">22 December 2026/);
+  assert.match(html, /independent certification by Delta/);
+  assert.ok(html.includes("https://www.thedelta.co.in/refer"));
+  assert.ok(html.includes(">" + delta.referralUrl + "</a>"));
+  assert.equal(html.match(/Where do I enter the Delta Education referral code/g)?.length, 1);
+  for (const name of ["code", "discounts"]) {
+    assert.match(html, new RegExp('<img [^>]*src="/delta-' + name + '.webp"[^>]*alt="[^"]+"'));
+  }
+  assert.doesNotMatch(html, /₹750|You earn/);
+});

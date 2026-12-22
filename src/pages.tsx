@@ -130,6 +130,42 @@ function CopyCode({ o, placement }: { o: Offer; placement?: string }) {
     </div>
   );
 }
+const deltaVerified = "2026-12-22";
+
+function DeltaVerification() {
+  return (
+    <section aria-labelledby="delta-verification">
+      <h2 id="delta-verification">Referral verification</h2>
+      <p>
+        LifeBeyondJEE’s founder captured these screenshots from their Delta Education
+        referral dashboard on 22 December 2026. They show the founder’s individual
+        offer and do not constitute independent certification by Delta.
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 16 }}>
+        <figure style={{ margin: 0 }}>
+          <img src="/delta-code.webp" width={548} height={190} loading="lazy"
+            alt={`Delta dashboard showing referral code ${delta.code} and its matching referral link`} />
+          <figcaption className="fine">
+            Founder’s referral link for {delta.code}{" "}
+            <a href={delta.referralUrl!} rel="sponsored noopener" style={{ overflowWrap: "anywhere" }}>{delta.referralUrl}</a>
+          </figcaption>
+        </figure>
+        <figure style={{ margin: 0 }}>
+          <img src="/delta-discounts.webp" width={610} height={174} loading="lazy"
+            alt="Delta’s course table lists ₹500 off each of Elevate, Achiever and Elite for referred students" />
+          <figcaption className="fine">
+            Eligible students save {money(delta.discount!)} on any one of the three courses.
+          </figcaption>
+        </figure>
+      </div>
+      <p className="fine">
+        Delta’s <a href="https://www.thedelta.co.in/refer">official referral programme</a>{" "}
+        explains how individual codes and links work. Delta determines eligibility at checkout.
+      </p>
+    </section>
+  );
+}
+
 function OfferPage({ o }: { o: Offer }) {
   const status = state(o),
     published = showsCode(status),
@@ -145,20 +181,19 @@ function OfferPage({ o }: { o: Offer }) {
           <strong>{o.provider}</strong>
           {published ? (
             <>
-              {prep ? <><p><strong>Delta Education referral code {o.code}</strong> provides an example saving of {money(o.discount!)} on eligible NSET preparation courses, according to our founder's referral programme terms. Open the referral link or enter the code at checkout, then confirm the discount in your order summary before paying.</p><p className="fine">DEEP2894 is LifeBeyondJEE's individual referral code. Delta's <a href="https://www.thedelta.co.in/refer">official referral programme</a> explains how individual codes and links work. Public programme information does not independently confirm this code's current checkout benefit.</p></> : <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application. Scaler's official learner referral policy offers eligible applicants ₹500 off the ₹1,000 NSET application fee (50%).</p>}
+              {prep ? (
+                <p>
+                  Use Delta Education referral code <strong>{o.code}</strong> for{" "}
+                  <strong>{money(o.discount!)} off</strong> eligible Elevate, Achiever
+                  and Elite courses. Confirm the discount in your order summary before paying.
+                </p>
+              ) : <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application. Scaler's official learner referral policy offers eligible applicants ₹500 off the ₹1,000 NSET application fee (50%).</p>}
               {o === sst && <div className="discount-paper"><s>{money(o.standardFee!)}</s><span>{o.discount}% eligible referral reduction</span><strong>{money(o.illustrativePayable!)}</strong><small>Example payable amount. Confirm at checkout.</small></div>}
               <CopyCode o={o} />
-              <p>
-                <strong>{benefit(o)}</strong>
-                {o === sst
-                  ? " for eligible Scaler learner referrals."
-                  : " on Elevate, Achiever and Elite."}
-              </p>
-              <p>
-                {prep
-                  ? "Check that the reduction appears in your order summary."
-                  : "Use the code only if Scaler offers a learner referral field."}
-              </p>
+              {!prep && <>
+                <p><strong>{benefit(o)}</strong> for eligible Scaler learner referrals.</p>
+                <p>Use the code only if Scaler offers a learner referral field.</p>
+              </>}
               {status === "active" && (
                 <ol>
                   {o.steps.map((s) => (
@@ -179,7 +214,7 @@ function OfferPage({ o }: { o: Offer }) {
                   : "This offer is " + status + "."}
             </p>
           )}
-          <small>Updated {date}</small>
+          <small>{prep && published ? <>Last verified <time dateTime={deltaVerified}>22 December 2026</time></> : <>Updated {date}</>}</small>
         </div>
         <a
           className="button"
@@ -215,11 +250,12 @@ function OfferPage({ o }: { o: Offer }) {
           </>
         ) : prep ? (
           <>
+            {published && <DeltaVerification />}
             <h2>Compare Delta course fees</h2>
             <p>
-              <a href={delta.officialInfoUrl}>Delta Education</a> lists these
-              course fees, rechecked on 20 December 2026. The example totals use the{" "}
-              {money(o.discount!)} reduction in the referral programme terms supplied by our founder on 20 December 2026. Public course pages establish the listed prices. Confirm your actual discount at checkout. Referral rates and eligibility can change.
+              These <a href={delta.officialInfoUrl}>Delta Education</a> prices match the
+              dashboard on 22 December 2026. Each example subtracts {money(o.discount!)} from
+              the listed fee. Prices and eligibility can change.
             </p>
             <table>
               <thead>
@@ -257,9 +293,11 @@ function OfferPage({ o }: { o: Offer }) {
             <p>Preparing for NSET 2027? Our <a href={resourceHubPath}>free NSET preparation resources and study planner</a> cover mathematics, logical reasoning, practice papers and interviews. Browse the official material first and check the <a href={pattern}>2027 syllabus and exam pattern</a> before choosing a paid course.</p>
             <p>Learn about <a href={resourceHubPath + "#delta-support"}>Delta Education's five co-founders, SST student mentors and course options</a> in our preparation resource hub, with information sourced from the provider.</p>
             <h2>Delta referral code questions</h2>
+            <details><summary>How much can I save with {o.code}?</summary><p>Eligible students save {money(o.discount!)} on Elevate, Achiever or Elite. For example, Elevate drops from {money(o.courses![0].standardPrice)} to {money(o.courses![0].discountedPrice)}.</p></details>
             <details id="delta-code"><summary>Is DEEP2894 an official universal Delta discount code?</summary><p>It is the individual code supplied by LifeBeyondJEE's founder through Delta's referral programme. The programme issues individual codes to students and invited referrers. There is no evidence that DEEP2894 is a universal public code.</p></details>
-            <details id="delta-code-checkout"><summary>Where do I enter the Delta Education referral code?</summary><p>Use the <a href={o.referralUrl!} rel="sponsored noopener">Delta referral link</a> or enter {o.code} in the referral field if one appears during checkout. Delta says a referral may be attributed through a link or a code on the purchase. Confirm the course and payable amount before payment.</p></details>
+            <details id="delta-code-checkout"><summary>Where do I enter the Delta Education referral code?</summary><p>Use the <a href={o.referralUrl!} rel="sponsored noopener">Delta referral link</a> or enter {o.code} in the referral field if one appears during checkout. Opening the link alone does not confirm the discount. Check the final amount before paying.</p></details>
             <details id="delta-code-not-working"><summary>What if the ₹500 Delta discount does not appear?</summary><p>Check whether the correct code is displayed, whether the course is eligible and whether its current price includes an existing offer. If the expected discount is missing, contact Delta through its official website before paying. LifeBeyondJEE cannot apply or guarantee a discount.</p></details>
+            <details><summary>Can I prepare for NSET without paying for Delta?</summary><p>Start with the <a href={resourceHubPath}>free NSET preparation resources</a>, including historical practice papers, worked questions and official study material. Consider a paid course if you need additional structured lessons or mock interview feedback.</p></details>
             <details id="delta-nset-fee"><summary>Does the Delta code reduce the Scaler NSET application fee?</summary><p>DEEP2894 is for eligible Delta preparation courses. Scaler's application fee is a separate payment. Students who are ready to apply can check the <a href={"/" + sst.slug}>Scaler NSET referral code and application fee</a>.</p></details>
             <h2>My NSET preparation experience</h2>
             <p className="fine">Deepak Kushwaha, current SST student and LifeBeyondJEE founder</p>
@@ -293,70 +331,43 @@ function OfferPage({ o }: { o: Offer }) {
             <p>Scaler's FAQ describes the 50% application fee reduction for eligible learner referrals. The January SST intake separately requires birth on or after 1 July 2007 and at least 60% in Class XII Mathematics. Use <a href={sst.officialInfoUrl}>official Scaler admissions</a> to confirm both applicant eligibility and the final fee before payment. Read the <a href={registration}>NSET registration and troubleshooting guide</a> for help with the application.</p>
           </>
         )}
-        {!business && (
+        {!prep && (
           <>
-            <h2>How do I use {o.code}?</h2>
-            <ol>
-              <li>
-                Copy the code above.{" "}
-                {prep
-                  ? "Open the Delta referral link and select the course you want."
-                  : "Open Scaler admissions and select your SST intake."}
-              </li>
-              <li>
-                {prep
-                  ? "Check the order summary first. If the saving is missing and a code field appears, paste the code once."
-                  : "The admissions link is a general link. If Scaler shows a learner referral field, paste the code before you pay."}
-              </li>
-              <li>
-                {prep
-                  ? "Compare the final amount with the matching course row above."
-                  : "Check the application fee separately from tuition. A referral does not change the programme fee."}{" "}
-                If the field is missing or the fee is unchanged, ask the
-                provider before paying.
-              </li>
-            </ol>
-            {!prep && (
-              <p>
-                Check <a href={admission}>2027 eligibility and dates</a> and the{" "}
-                <a href={registration}>registration checklist</a> before
-                submitting.
-              </p>
+            {!business && (
+              <>
+                <h2>How do I use {o.code}?</h2>
+                <ol>
+                  <li>Copy the code above. Open Scaler admissions and select your SST intake.</li>
+                  <li>The admissions link is a general link. If Scaler shows a learner referral field, paste the code before you pay.</li>
+                  <li>Check the application fee separately from tuition. A referral does not change the programme fee. If the field is missing or the fee is unchanged, ask the provider before paying.</li>
+                </ol>
+                <p>
+                  Check <a href={admission}>2027 eligibility and dates</a> and the{" "}
+                  <a href={registration}>registration checklist</a> before submitting.
+                </p>
+              </>
             )}
+            <h2>Common questions</h2>
+            {!business && <>
+              <details>
+                <summary>Where do I enter the Scaler NSET referral code?</summary>
+                <p>Open the official Scaler admissions portal and follow the application steps. If a learner referral input is shown, enter DEEP6F37 and review the application fee before paying. If the field is missing, ask SST admissions for help.</p>
+              </details>
+              <details>
+                <summary>Do I need a referral code to apply for NSET?</summary>
+                <p>Referral use is optional. Check the <a href={registration}>registration checklist</a> for the application steps, and use official support if you have trouble with your fee.</p>
+              </details>
+            </>}
+            <details>
+              <summary>What if the total looks wrong?</summary>
+              <p>Check the programme, intake and fee breakdown. If a referral field appears, check the spelling and look for a revised total. Pause before payment and ask the provider to confirm any difference.</p>
+            </details>
+            <details>
+              <summary>Can a referral help with selection?</summary>
+              <p>Treat a referral as a possible fee change only. It carries no promise of admission, scholarship or placement.</p>
+            </details>
           </>
         )}
-        <h2>Common questions</h2>
-        {prep && <details><summary>How much can I save with DEEP2894?</summary><p>The supplied Delta referral terms list ₹500 off Elevate, Achiever and Elite for eligible referred students. The referrer may earn up to ₹750 on an Elite purchase. Verify the student discount on your order summary before payment.</p></details>}
-        {!business && <>
-          <details>
-            <summary>{prep ? "Where do I enter the Delta Education referral code?" : "Where do I enter the Scaler NSET referral code?"}</summary>
-            <p>{prep ? "Open the Delta referral URL, choose your course, and check the order summary. If a referral input is offered, enter DEEP2894. Confirm the final payable amount before completing payment." : "Open the official Scaler admissions portal and follow the application steps. If a learner referral input is shown, enter DEEP6F37 and review the application fee before paying. If the field is missing, ask SST admissions for help."}</p>
-          </details>
-          <details>
-            <summary>{prep ? "Can I prepare for NSET without paying for Delta?" : "Do I need a referral code to apply for NSET?"}</summary>
-            <p>{prep ? <>Start with the <a href={resourceHubPath}>free NSET preparation resources</a>, including historical practice papers, worked questions and official study material. Consider a paid course if you need additional structured lessons or mock interview feedback.</> : <>Referral use is optional. Check the <a href={registration}>registration checklist</a> for the application steps, and use official support if you have trouble with your fee.</>}</p>
-          </details>
-        </>}
-        <details>
-          <summary>What if the total looks wrong?</summary>
-          <p>
-            Check the programme, intake and fee breakdown. If a referral field
-            appears, check the spelling and look for a revised total. Pause
-            before payment and ask the provider to confirm any difference.
-          </p>
-        </details>
-        <details>
-          <summary>
-            {prep
-              ? "Does opening a link apply a code?"
-              : "Can a referral help with selection?"}
-          </summary>
-          <p>
-            {prep
-              ? "Opening the course page alone doesn’t confirm a discount. Check the order summary before you enrol."
-              : "Treat a referral as a possible fee change only. It carries no promise of admission, scholarship or placement."}
-          </p>
-        </details>
         {business ? (
           <p>
             For general college questions, explore{" "}
@@ -543,7 +554,7 @@ export const pages: Page[] = [
         o.summary +
         " referral status and official programme information.",
     offer: o,
-    ...(o !== ssb ? {modified:o === sst ? "2026-12-22" : "2026-12-20"} : {}),
+    ...(o !== ssb ? {modified:o === sst ? "2026-12-22" : deltaVerified} : {}),
     hidden: o === ssb,
     body: (
       <>
