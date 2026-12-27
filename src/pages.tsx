@@ -46,6 +46,7 @@ import {
   mentor,
 } from "./mentorship";
 import { ResourceHub, resourceHubPath } from "./resources";
+import { JEEResources, JEEResourcePromo, jeeResourcePath } from "./jee-resources";
 import type { ReactNode } from "react";
 import { ContentHome, ToolsHub, PercentagePlus, v2Pages } from "./content-v2";
 export type Page = {
@@ -578,13 +579,13 @@ export const pages: Page[] = [
   })),
   {
     path: "/guides",
-    title: "NSET admission guides, exam preparation and SST student life",
-    searchTitle: "NSET 2027 Admission & Preparation Guides | LifeBeyondJEE",
+    title: "JEE and NSET preparation resources and admission guides",
+    searchTitle: "Free JEE & NSET 2027 Preparation Resources | LifeBeyondJEE",
     description:
       "Explore NSET registration, exam preparation and student perspectives on SST.",
     body: (
       <>
-        <h1>Admission guides</h1><p className="lead">Find the right next step for Scaler NSET 2027, from checking eligibility to planning preparation and comparing the real costs of college.</p><section className="note"><h2>Where to start</h2><p>If you are applying, read the <a href={admission}>admission guide</a> and <a href={registration}>registration checklist</a> before booking your test. If you are preparing, read the <a href={pattern}>syllabus and exam pattern</a> and practice with the free resources below. Parents comparing programmes can use the <a href="/tools/college-cost-calculator">college cost calculator</a> and read the <a href={review}>SST student review</a>.</p><p>Published dates and eligibility can change. Follow the official sources linked from each guide before making an application or payment.</p></section>
+        <h1>Preparation resources and admission guides</h1><JEEResourcePromo /><p className="lead">Find the right next step for Scaler NSET 2027, from checking eligibility to planning preparation and comparing the real costs of college.</p><section className="note"><h2>Where to start</h2><p>If you are applying, read the <a href={admission}>admission guide</a> and <a href={registration}>registration checklist</a> before booking your test. If you are preparing, read the <a href={pattern}>syllabus and exam pattern</a> and practice with the free resources below. Parents comparing programmes can use the <a href="/tools/college-cost-calculator">college cost calculator</a> and read the <a href={review}>SST student review</a>.</p><p>Published dates and eligibility can change. Follow the official sources linked from each guide before making an application or payment.</p></section>
         <div className="note">
           <h2>Free NSET preparation resources</h2>
           <p>
@@ -728,13 +729,21 @@ export const pages: Page[] = [
     ),
   })),
   {
+    path: jeeResourcePath,
+    title: "Free JEE Main 2027 preparation resources",
+    searchTitle: "Free JEE Main 2027 PDFs: 30-Day Roadmap, Planner & Error Book",
+    description: "Preview and download three free JEE Main 2027 PDFs: 30-day roadmap, printable revision planner and mock analysis error book. No sign-up.",
+    modified: "2026-12-28",
+    body: <JEEResources />,
+  },
+  {
     path: resourceHubPath,
-    title: "NSET 2027 preparation resources",
-    searchTitle: "Free NSET 2027 Preparation Resources | LifeBeyondJEE",
+    title: "NSET 2027 preparation resources and exam guide",
+    searchTitle: "Free NSET 2027 Preparation Resources, Pattern & Videos",
     description:
-      "Free NSET 2027 resources by topic: mathematics, logical reasoning, practice questions, official preparation PDF, exam strategy and interview videos.",
+      "NSET 2027 exam pattern, 25 questions, marking scheme, official admissions video, free maths and reasoning practice, syllabus PDF and interviews.",
     resourceCollection: true,
-    modified: "2026-12-20",
+    modified: "2026-12-28",
     body: (
       <ResourceHub
         copyDelta={<CopyCode o={delta} placement="resource_hub" />}

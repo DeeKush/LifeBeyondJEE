@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import {
   calculate,
   delta,
@@ -99,7 +99,7 @@ test("static SEO, publication and internal links", () => {
     if (!p.hidden) JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)![1]);
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)/g))
       assert.ok(
-        pages.some((q) => q.path === href),
+        pages.some((q) => q.path === href) || (href.startsWith("/resources/") && existsSync("dist" + href)),
         href,
       );
   }
@@ -176,8 +176,8 @@ test("current guide facts, sources and practice material", () => {
   const nset = readFileSync("dist" + pattern + ".html", "utf8");
   assert.ok(nset.includes(pdf));
   assert.match(nset, /90 minutes/);
-  assert.match(nset, /Mathematics<\/th><td>56<\/td>/);
-  assert.match(nset, /Logical Reasoning<\/th><td>44<\/td>/);
+  assert.match(nset, /Mathematics<\/th><td>5<\/td><td>9<\/td><td>14<\/td><td>56<\/td>/);
+  assert.match(nset, /Logical reasoning<\/th><td>4<\/td><td>7<\/td><td>11<\/td><td>44<\/td>/);
   assert.equal((nset.match(/<summary>Show solution<\/summary>/g) || []).length, 6);
 });
 
@@ -262,4 +262,23 @@ test("Delta dashboard evidence and checkout guidance stay distinct", () => {
     assert.match(html, new RegExp('<img [^>]*src="/delta-' + name + '.webp"[^>]*alt="[^"]+"'));
   }
   assert.doesNotMatch(html, /₹750|You earn/);
+});
+
+test("new resource downloads, current video references and indexable route", () => {
+  const html = readFileSync("dist/jee-preparation-resources.html", "utf8");
+  for (const [name, pages] of [["30-Day-Roadmap", "55"], ["30-Day-Print-Planner", "6"], ["Error-Book-and-Mock-Analysis", "8"]]) {
+    const file = "LifeBeyondJEE-" + name + ".pdf";
+    assert.ok(html.includes(file));
+    assert.ok(html.includes(pages + " pages"));
+    assert.equal(readFileSync("dist/resources/jee/" + file).subarray(0,4).toString(), "%PDF");
+  }
+  const hub = readFileSync("dist/nset-preparation-resources.html", "utf8");
+  for (const id of ["d1YMiuGi6wE","nF5WoiejXYk"]) {
+    assert.ok(hub.includes('data-feature-video="' + id + '"'));
+    assert.ok(hub.includes("https://www.youtube.com/watch?v=" + id));
+  }
+  assert.ok(hub.includes("25 questions"));
+  assert.ok(hub.includes("11:00 AM–12:30 PM IST"));
+  assert.ok(readFileSync("dist/sitemap.xml","utf8").includes("/jee-preparation-resources"));
+  assert.ok(!readFileSync("dist/sitemap.xml","utf8").includes("/tools/college-predictor"));
 });

@@ -11,6 +11,8 @@ const types: Record<string, string> = {
   ".woff2": "font/woff2",
   ".xml": "application/xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".pdf": "application/pdf",
   ".ico": "image/x-icon",
 };
 export const server = createServer((req, res) => {

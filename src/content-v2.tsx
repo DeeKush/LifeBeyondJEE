@@ -23,6 +23,7 @@ import {
 } from "./model";
 import { OfficialHelp, Share } from "./interactive";
 import { subjects } from "./exam-tools";
+import { JEEResourcePromo, jeeResourcePath } from "./jee-resources";
 
 const hub = "/colleges/scaler-school-of-technology";
 const resource = "/nset-preparation-resources";
@@ -232,6 +233,7 @@ export function ContentHome() {
     ...sstLinks,
     ...toolLinks,
     ["NSET syllabus", pattern, "Exam pattern and practice"],
+    ["Free JEE PDFs", jeeResourcePath, "30-day roadmap, printable planner and error book"],
     ["All resources", "/guides", "Admission and student guides"],
   ];
   return (
@@ -257,12 +259,14 @@ export function ContentHome() {
           </div>
           <div className="v2-chips">
             <a href="/exams/jee-main-2027">JEE Main 2027</a>
-            <a href={resource}>NSET preparation</a>
+            <a href={resource}>NSET 2027 guide</a>
+            <a href={jeeResourcePath}>Free JEE PDFs</a>
             <a href={cost}>College fees</a>
           </div>
         </div>
         <CalendarCard />
       </section>
+      <JEEResourcePromo />
       <section>
         <div className="row">
           <h2>Popular student tools</h2>
@@ -1084,7 +1088,7 @@ export const v2Pages: Page[] = [
           Use the official syllabus to identify topics, solve a timed paper,
           then review errors by concept and time spent. Revisit weak chapters
           before attempting another timed paper. Compare practice marks only
-          against your own prior results.
+          against your own prior results. Download the <a href={jeeResourcePath}>free 30-day roadmap, printable planner and mock analysis error book</a>.
         </p>,
       ],
       [

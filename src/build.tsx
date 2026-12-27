@@ -14,6 +14,8 @@ import { domain, state, sst, delta } from "./model";
 import tokens from "./design-tokens.json";
 import { mentor, sessions, mentorshipFAQs } from "./mentorship";
 import { resourceGroups, resourceHubPath } from "./resources";
+import { jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
+import { nsetVideos, videoUrl } from "./nset-update";
 // Editorial dates are independent of build time and offer rechecks.
 const modified = (p: Page) => p.modified ?? "2026-12-19";
 const indexable = (p: Page) => !p.hidden && !p.toolPending;
@@ -33,7 +35,7 @@ function Layout({ page: p }: { page: Page }) {
     image =
       domain + "/logo-icon.png";
   const parent =
-    p.article || p.resourceCollection
+    p.article || p.resourceCollection || p.path === jeeResourcePath
       ? "/guides"
       : p.path.startsWith("/tools/")
         ? "/tools"
@@ -117,7 +119,7 @@ function Layout({ page: p }: { page: Page }) {
         isPartOf: site,
         inLanguage: "en-IN",
         ...(p.offer === delta ? { dateModified: modified(p), citation: ["https://www.thedelta.co.in/refer", delta.officialInfoUrl] } : {}),
-        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl, delta.officialInfoUrl] } : {}),
+        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl, delta.officialInfoUrl, ...nsetVideos.map(v=>videoUrl(v.id))] } : {}),
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
         ...((p.path.startsWith("/tools/") && !p.toolPending)
           ? { mainEntity: { "@id": url + "#calculator" } }
@@ -126,6 +128,7 @@ function Layout({ page: p }: { page: Page }) {
         ...(p.resourceCollection
           ? { mainEntity: { "@id": url + "#resources" } }
           : {}),
+        ...(p.path === jeeResourcePath ? {mainEntity: {"@id":url+"#downloads"}, dateModified:modified(p), isAccessibleForFree:true} : {}),
       },
       ...((p.path.startsWith("/tools/") && !p.toolPending)
         ? [
@@ -139,6 +142,17 @@ function Layout({ page: p }: { page: Page }) {
               offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
             },
           ]
+        : []),
+      ...(p.path === jeeResourcePath
+        ? [{
+            "@type": "ItemList",
+            "@id": url + "#downloads",
+            name: "Free JEE Main 2027 preparation PDFs",
+            itemListElement: jeeResources.map((r, i) => ({
+              "@type": "ListItem", position: i+1, name: r.name,
+              item: {"@type":"DigitalDocument",name:r.name,description:r.desc,url:domain+pdfPath(r.file),encodingFormat:"application/pdf",isAccessibleForFree:true,creator:publisher}
+            })),
+          }]
         : []),
       ...(p.resourceCollection
         ? [
@@ -432,7 +446,7 @@ write(
 );
 write(
   "robots.txt",
-  "# Public search crawlers may fetch indexable educational pages.\nUser-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: ChatGPT-User\nAllow: /\n\nSitemap: " + domain + "/sitemap.xml\n",
+  "# Public search crawlers, including Brave Search, may fetch indexable educational pages.\nUser-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: ChatGPT-User\nAllow: /\n\nSitemap: " + domain + "/sitemap.xml\n",
 );
 console.log(
   "Built",

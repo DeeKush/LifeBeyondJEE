@@ -287,3 +287,21 @@ if (form) {
 
 initInteractive(track);
 initContentV2(track);
+
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-feature-video]")) {
+  button.addEventListener("click", () => {
+    const id = button.dataset.featureVideo ?? "";
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+    const frame = document.createElement("iframe");
+    frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+    frame.title = button.dataset.videoTitle ?? "YouTube video";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.className = "featured-video-frame";
+    button.replaceWith(frame);
+    track("resource_video_load", { resource_id: id });
+  });
+}
+for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-jee-download]")) {
+  link.addEventListener("click", () => track("resource_pdf_download", {resource_id: link.dataset.jeeDownload ?? ""}));
+}

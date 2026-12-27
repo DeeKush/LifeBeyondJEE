@@ -2,6 +2,10 @@
 
 > Independent, student-led Indian education resource for engineering admission planning, NSET preparation, and college decision tools. LifeBeyondJEE is not the official admissions or preparation provider.
 
+## Free JEE Main 2027 preparation
+
+- [JEE preparation PDFs](https://lifebeyondjee.in/jee-preparation-resources): original free 30-day roadmap (55 pages), printable planner (6 pages) and mock analysis error book (8 pages), with previews and downloads.
+
 ## NSET preparation and SST admissions
 
 - [Free NSET 2027 preparation resources](https://lifebeyondjee.in/nset-preparation-resources): curated official and historical materials, original exercises, study planner, mathematics, reasoning and interview practice. Free access without registration.

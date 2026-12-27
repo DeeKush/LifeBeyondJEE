@@ -15,6 +15,7 @@ import {
   sstStudentDirectory,
 } from "./model";
 import type { ReactNode } from "react";
+import { NSETExamFormat, NSETVideoCards, NSETAdmissionSteps, nsetVideos, videoUrl } from "./nset-update";
 export const articles: {
   path: string;
   title: string;
@@ -26,12 +27,13 @@ export const articles: {
 }[] = [
   {
     path: admission,
-    modified: "2026-12-22",
+    modified: "2026-12-28",
     title: "Scaler NSET 2027 registration, eligibility and dates",
     category: "Admissions",
     description:
       "For the January intake, Scaler lists 9 January 2027 at 11:59 pm as the application deadline and 10 January as the NSET test date.",
     sources: [
+      { label: "Official 2027 admissions video (27 December)", url: videoUrl(nsetVideos[0].id) },
       { label: "2027 SST admissions", url: sst.officialInfoUrl },
       { label: "2027 NSET preparation guide (PDF)", url: pdf },
       { label: "Scaler FAQs", url: sst.officialFaqUrl! },
@@ -52,24 +54,7 @@ export const articles: {
       ],
       [
         "Application steps",
-        <ol>
-          <li>
-            Open the current intake on Scaler’s site. Match the programme name
-            and dates with your plans.
-          </li>
-          <li>
-            Enter your academic history and activities. Choose an achievement
-            you can explain in detail.
-          </li>
-          <li>
-            Review the <a href={"/" + sst.slug}>NSET application fee and Scaler referral code</a> and save
-            your payment confirmation.
-          </li>
-          <li>
-            Prepare a video essay about your interest in the programme. Follow
-            the dashboard prompts to schedule your test and interviews.
-          </li>
-        </ol>,
+        <><NSETAdmissionSteps/><NSETVideoCards only={nsetVideos[0].id}/></>,
       ],
       [
         "Selection routes",
@@ -107,11 +92,14 @@ export const articles: {
   },
   {
     path: pattern,
+    modified: "2026-12-28",
     title: "NSET 2027 syllabus, exam pattern & preparation guide",
     category: "Preparation",
     description:
-      "Explore the official NSET 2027 syllabus and 90-minute, 100-mark pattern, with six original practice questions, a seven-day study plan and the official PDF.",
+      "NSET 2027: 25 questions, 90 minutes, 100 marks, exact marking rules and maths and logical reasoning syllabus. Includes practice, videos and official PDF.",
     sources: [
+      { label: "Official 2027 admissions video", url: videoUrl(nsetVideos[0].id) },
+      { label: "Shrimay Somani: 2027 pattern and free resources", url: videoUrl(nsetVideos[1].id) },
       { label: "Official 2027 NSET preparation guide (PDF)", url: pdf },
       { label: "2027 SST admissions", url: sst.officialInfoUrl },
       { label: "Scaler FAQs and applicant practice toolkit", url: sst.officialFaqUrl! },
@@ -122,22 +110,8 @@ export const articles: {
       [
         "Question format",
         <>
-          <p>The National Scholarship &amp; Entrance Test (NSET) 2027 is an online proctored test lasting 90 minutes. Scaler's <a href={pdf}>official NSET 2027 preparation guide (PDF)</a> specifies 100 marks across Mathematics and Logical Reasoning.</p>
-          <table>
-            <caption>Official NSET 2027 exam pattern (guide, page 4)</caption>
-            <thead><tr><th scope="col">Section</th><th scope="col">Marks</th><th scope="col">Weight</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Mathematics</th><td>56</td><td>56%</td></tr>
-              <tr><th scope="row">Logical Reasoning</th><td>44</td><td>44%</td></tr>
-              <tr><th scope="row">Total</th><td>100</td><td>100%</td></tr>
-            </tbody>
-          </table>
-          <p>Expect typed responses and multiple-choice items with five options; an item may have several correct answers. The PDF does not specify the number of questions, the exact marking rules or cutoffs. Follow the instructions in your current test dashboard.</p>
-          <div className="note">
-            <strong>Which exam duration should I follow?</strong>
-            <p>Scaler's 2026 SST brochure described a 120-minute exam, while the current 2027 admissions page and 2027 preparation PDF both state 90 minutes. Use the current intake's rules and your test invitation.</p>
-            <a href={pdf}>Read the official 2027 PDF</a>
-          </div>
+          <NSETExamFormat />
+          <NSETVideoCards only={nsetVideos[1].id} />
         </>,
       ],
       [
@@ -378,6 +352,7 @@ export const articles: {
   },
   {
     path: faq,
+    modified: "2026-12-28",
     title: "Scaler NSET frequently asked questions",
     category: "Admissions",
     description:
@@ -422,7 +397,7 @@ export const articles: {
       ],
       [
         "How long is the NSET 2027 exam and what does it cover?",
-        <p>The current 2027 preparation PDF specifies 90 minutes and 100 marks: Mathematics 56, Logical Reasoning 44. Download the <a href={pdf}>official NSET 2027 preparation PDF</a> or use our <a href={pattern}>topic-wise syllabus and six worked practice questions</a>. Follow your current test invitation for the final rules.</p>,
+        <p>The current 2027 format is 90 minutes and 100 marks: 25 questions, including 14 Mathematics questions (56 marks) and 11 Logical Reasoning questions (44 marks). MCQs award +4 for the exact correct set, −1 for incorrect or incomplete selections; typed answers award +4 for correct and 0 otherwise. Download the <a href={pdf}>official NSET 2027 preparation PDF</a> or use our <a href={pattern}>topic-wise syllabus and six worked practice questions</a>. Follow your current test invitation for the final rules.</p>,
       ],
       [
         "Does the application-fee referral affect tuition or scholarships?",

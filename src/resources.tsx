@@ -23,6 +23,7 @@ import {
   sst,
 } from "./model";
 import { MentorshipSection } from "./mentorship";
+import { NSETExamFormat, NSETVideoCards, NSETAdmissionSteps } from "./nset-update";
 
 export const resourceHubPath = "/nset-preparation-resources";
 export const resourceReviewDate = "2026-12-19";
@@ -110,7 +111,7 @@ export const resourceGroups: {
         id: "math-syllabus",
         title: "NSET 2027 mathematics topics",
         creator: "LifeBeyondJEE",
-        href: pattern + "#part-1",
+        href: pattern + "#part-2",
         kind: "guide",
         description:
           "Checklist for algebra, sequences, number theory, geometry, probability and other official mathematics topics.",
@@ -154,7 +155,7 @@ export const resourceGroups: {
         id: "reasoning-syllabus",
         title: "NSET 2027 logical reasoning topics",
         creator: "LifeBeyondJEE",
-        href: pattern + "#part-2",
+        href: pattern + "#part-3",
         kind: "guide",
         description:
           "Review arrangements, series, statements, data interpretation, puzzles and applied arithmetic.",
@@ -171,7 +172,7 @@ export const resourceGroups: {
         id: "six-worked-questions",
         title: "Six original NSET-style practice questions with solutions",
         creator: "LifeBeyondJEE",
-        href: pattern + "#part-3",
+        href: pattern + "#part-4",
         kind: "guide",
         description:
           "Try mathematics and reasoning examples, including typed responses and a multi-select item. Independent practice, not actual exam questions.",
@@ -215,7 +216,7 @@ export const resourceGroups: {
         id: "seven-day-plan",
         title: "Seven-day NSET preparation plan",
         creator: "LifeBeyondJEE",
-        href: pattern + "#part-4",
+        href: pattern + "#part-5",
         kind: "guide",
         description:
           "Allocate concept revision, mixed exercises, a timed mock and a final review to separate days.",
@@ -467,15 +468,13 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
   return (
     <>
       <section className="resource-intro">
-        <h1>NSET 2027 preparation resources</h1>
+        <span className="resource-kicker">JANUARY INTAKE · NSET 10 JANUARY</span>
+        <h1>NSET 2027: complete free preparation guide</h1>
         <p className="lead">
-          Start with free lessons, worked practice questions and interview
-          guidance from the original creators. Choose the topics you need, then
-          practise at your own pace.
+          Get the new exam pattern, free study material, current admissions process, practice questions and interview guidance.
         </p>
         <p className="fine">
-          Resource links, titles and video runtimes checked{" "}
-          <time dateTime={resourceReviewDate}>19 December 2026</time>.
+          2027 exam and admissions content updated <time dateTime="2026-12-28">28 December 2026</time>. Existing library links last reviewed <time dateTime={resourceReviewDate}>19 December 2026</time>.
         </p>
         <div className="resource-current">
           <div>
@@ -483,12 +482,12 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
             <span>Online proctored test</span>
           </div>
           <div>
-            <strong>56 marks</strong>
-            <span>Mathematics</span>
+            <strong>25 questions</strong>
+            <span>9 MCQs + 16 typed</span>
           </div>
           <div>
-            <strong>44 marks</strong>
-            <span>Logical reasoning</span>
+            <strong>100 marks</strong>
+            <span>56 Maths + 44 LR</span>
           </div>
         </div>
         <p>
@@ -513,7 +512,11 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
             Browse the free resources <ArrowRight />
           </a>
         </div>
+        <nav className="nset-quick-nav" aria-label="Guide sections"><a href="#exam-format">Exam pattern</a><a href="#latest-videos">Latest videos</a><a href="#admission-process">Admission steps</a><a href="#mathematics">Free lessons</a><a href="#interview-practice">Interviews</a></nav>
       </section>
+      <NSETExamFormat compact />
+      <NSETVideoCards />
+      <section className="note" id="admission-process"><h2>How the 2027 admission process works</h2><NSETAdmissionSteps/><a href={admission}>All eligibility and admission dates <ArrowRight size={16}/></a></section>
       <section className="note" id="how-to-prepare-for-nset">
         <h2>How to prepare for Scaler NSET 2027</h2>
         <p>Start with the <a href={pdf}>official NSET preparation guide</a> and take a timed diagnostic covering mathematics and logical reasoning. Spend the next study sessions correcting mistakes, then attempt a fresh timed paper. Practise explaining each solution aloud for interview preparation. LifeBeyondJEE's free lesson library, study planner and interview exercises are available without registration.</p>
@@ -526,6 +529,7 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
         <p>If free practice reveals a need for structured instruction or individual feedback, compare the <a href={"/" + delta.slug}>Delta Education NSET preparation courses and DEEP2894 referral eligibility</a>. The founder's listed benefit is ₹500 off eligible courses, subject to checkout verification. We may earn a commission when a referral qualifies.</p>
       </section>
       <StudyPlanner />
+      <section className="note"><h2>Free practice from Scaler and Delta</h2><p>Registered applicants should first use their official SST dashboard mock and previous papers. Shrimay Somani also recommends free lessons and mocks in <a href={delta.officialInfoUrl}>Delta Education’s free preparation section</a>, relevant JEE Main mathematics PYQs, and aptitude-style reasoning practice. Verify the current test format and do not treat older mock questions or creator recommendations as the actual 2027 paper.</p><a href="https://www.youtube.com/@DeltaEducation-18">More free lessons on Delta’s YouTube channel</a></section>
       <ResourceFilters topics={resourceGroups} />
       <nav className="resource-jump" aria-label="Resource topics">
         {resourceGroups.map((group) => (
