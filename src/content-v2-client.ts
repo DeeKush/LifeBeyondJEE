@@ -3,6 +3,55 @@ import { jeeMarks, percentage, subjects, type PercentMode } from "./exam-tools";
 export function initContentV2(
   track: (event: string, fields: Record<string, string>) => void,
 ) {
+  for (const quick of document.querySelectorAll<HTMLFormElement>(
+    "[data-home-tool]",
+  )) {
+    const out = quick.querySelector("output")!;
+    const value = (name: string) =>
+      Number(
+        (quick.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement)
+          .value,
+      );
+    const calculateQuick = () => {
+      if (!quick.checkValidity()) {
+        out.textContent = "Check inputs";
+        return;
+      }
+      if (quick.dataset.homeTool === "marks") {
+        const correct = value("correct"),
+          wrong = value("wrong");
+        out.textContent =
+          Number.isInteger(correct) &&
+          Number.isInteger(wrong) &&
+          correct >= 0 &&
+          wrong >= 0 &&
+          correct + wrong <= 75
+            ? String(4 * correct - wrong)
+            : "Max 75 answers";
+      } else {
+        const tuition = value("tuition"),
+          living = value("living"),
+          years = value("years");
+        out.textContent =
+          [tuition, living, years].every(Number.isFinite) &&
+          tuition >= 0 &&
+          living >= 0 &&
+          years >= 1
+            ? new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 0,
+              }).format((tuition + living) * years)
+            : "Check inputs";
+      }
+    };
+    quick.addEventListener("input", calculateQuick);
+    quick.addEventListener("change", calculateQuick);
+    quick.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculateQuick();
+    });
+  }
   const rawScore = document.querySelector<HTMLFormElement>("[data-raw-score]");
   if (rawScore) {
     const output =

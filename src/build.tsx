@@ -21,6 +21,14 @@ const modified = (p: Page) => p.modified ?? "2026-12-19";
 const indexable = (p: Page) => !p.hidden && !p.toolPending;
 const live = process.env.VERCEL_ENV === "production";
 const ga = process.env.VITE_GA_MEASUREMENT_ID || "G-8VY2KCD5JP";
+const homeNav = [
+  ["/exams", "Exams"],
+  ["/colleges", "Colleges"],
+  ["/guides", "Free resources"],
+  ["/tools", "Tools"],
+  ["/community", "Community"],
+  ["/mentorship", "Mentorship"],
+];
 const nav = [
   ["/colleges", "Colleges"],
   ["/exams", "Exams"],
@@ -32,8 +40,7 @@ const nav = [
 function Layout({ page: p }: { page: Page }) {
   const url = domain + p.path,
     title = p.searchTitle ?? p.title + " | LifeBeyondJEE",
-    image =
-      domain + "/logo-icon.png";
+    image = domain + "/logo-icon.png";
   const parent =
     p.article || p.resourceCollection || p.path === jeeResourcePath
       ? "/guides"
@@ -44,7 +51,9 @@ function Layout({ page: p }: { page: Page }) {
           : "";
   const trail = [
     ["/", "Home"],
-    ...([...nav, ["/application-discounts", "Application discounts"]].filter(([href]) => href === parent)),
+    ...[...nav, ["/application-discounts", "Application discounts"]].filter(
+      ([href]) => href === parent,
+    ),
     [p.path, p.title],
   ];
   const publisher = { "@id": domain + "/#organization" };
@@ -87,7 +96,9 @@ function Layout({ page: p }: { page: Page }) {
               provider: person,
               offers: {
                 "@type": "Offer",
-                ...(session.price === 0 ? { price: 0, priceCurrency: "INR" } : {}),
+                ...(session.price === 0
+                  ? { price: 0, priceCurrency: "INR" }
+                  : {}),
                 url: session.bookingUrl,
               },
             })),
@@ -118,19 +129,42 @@ function Layout({ page: p }: { page: Page }) {
         description: p.description,
         isPartOf: site,
         inLanguage: "en-IN",
-        ...(p.offer === delta ? { dateModified: modified(p), citation: ["https://www.thedelta.co.in/refer", delta.officialInfoUrl] } : {}),
-        ...(p.resourceCollection ? { dateModified: modified(p), citation: [sst.officialInfoUrl, delta.officialInfoUrl, ...nsetVideos.map(v=>videoUrl(v.id))] } : {}),
+        ...(p.offer === delta
+          ? {
+              dateModified: modified(p),
+              citation: [
+                "https://www.thedelta.co.in/refer",
+                delta.officialInfoUrl,
+              ],
+            }
+          : {}),
+        ...(p.resourceCollection
+          ? {
+              dateModified: modified(p),
+              citation: [
+                sst.officialInfoUrl,
+                delta.officialInfoUrl,
+                ...nsetVideos.map((v) => videoUrl(v.id)),
+              ],
+            }
+          : {}),
         ...(p.path !== "/" ? { breadcrumb: crumbs } : {}),
-        ...((p.path.startsWith("/tools/") && !p.toolPending)
+        ...(p.path.startsWith("/tools/") && !p.toolPending
           ? { mainEntity: { "@id": url + "#calculator" } }
           : {}),
         ...(p.article ? { mainEntity: { "@id": url + "#article" } } : {}),
         ...(p.resourceCollection
           ? { mainEntity: { "@id": url + "#resources" } }
           : {}),
-        ...(p.path === jeeResourcePath ? {mainEntity: {"@id":url+"#downloads"}, dateModified:modified(p), isAccessibleForFree:true} : {}),
+        ...(p.path === jeeResourcePath
+          ? {
+              mainEntity: { "@id": url + "#downloads" },
+              dateModified: modified(p),
+              isAccessibleForFree: true,
+            }
+          : {}),
       },
-      ...((p.path.startsWith("/tools/") && !p.toolPending)
+      ...(p.path.startsWith("/tools/") && !p.toolPending
         ? [
             {
               "@id": url + "#calculator",
@@ -144,15 +178,27 @@ function Layout({ page: p }: { page: Page }) {
           ]
         : []),
       ...(p.path === jeeResourcePath
-        ? [{
-            "@type": "ItemList",
-            "@id": url + "#downloads",
-            name: "Free JEE Main 2027 preparation PDFs",
-            itemListElement: jeeResources.map((r, i) => ({
-              "@type": "ListItem", position: i+1, name: r.name,
-              item: {"@type":"DigitalDocument",name:r.name,description:r.desc,url:domain+pdfPath(r.file),encodingFormat:"application/pdf",isAccessibleForFree:true,creator:publisher}
-            })),
-          }]
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": url + "#downloads",
+              name: "Free JEE Main 2027 preparation PDFs",
+              itemListElement: jeeResources.map((r, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name: r.name,
+                item: {
+                  "@type": "DigitalDocument",
+                  name: r.name,
+                  description: r.desc,
+                  url: domain + pdfPath(r.file),
+                  encodingFormat: "application/pdf",
+                  isAccessibleForFree: true,
+                  creator: publisher,
+                },
+              })),
+            },
+          ]
         : []),
       ...(p.resourceCollection
         ? [
@@ -228,14 +274,8 @@ function Layout({ page: p }: { page: Page }) {
         <link rel="apple-touch-icon" href="/logo-icon.png" />
         <meta property="og:site_name" content="LifeBeyondJEE" />
         <meta property="og:locale" content="en_IN" />
-        <meta
-          property="og:image:width"
-          content="512"
-        />
-        <meta
-          property="og:image:height"
-          content="512"
-        />
+        <meta property="og:image:width" content="512" />
+        <meta property="og:image:height" content="512" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={p.description} />
         <meta name="twitter:image" content={image} />
@@ -244,19 +284,14 @@ function Layout({ page: p }: { page: Page }) {
         <meta property="og:url" content={url} />
         <meta property="og:type" content={p.article ? "article" : "website"} />
         <meta property="og:image" content={image} />
-        <meta
-          property="og:image:alt"
-          content={
-            "LifeBeyondJEE logo"
-          }
-        />
+        <meta property="og:image:alt" content={"LifeBeyondJEE logo"} />
         <meta name="twitter:card" content="summary_large_image" />
         <link
           rel="preload"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
-          href={fonts.manrope}
+          href={p.path === "/" ? fonts.inter : fonts.manrope}
         />
         <link rel="stylesheet" href={styleURL} />
         {!p.hidden && (
@@ -295,9 +330,14 @@ function Layout({ page: p }: { page: Page }) {
               <Menu />
             </button>
             <nav id="nav" aria-label="Main">
-              {nav.map(([href, label]) => (
+              {(p.path === "/" ? homeNav : nav).map(([href, label]) => (
                 <a
                   key={href}
+                  className={
+                    p.path === "/" && href === "/mentorship"
+                      ? "home-nav-cta"
+                      : undefined
+                  }
                   href={href}
                   aria-current={
                     p.path === href
@@ -345,33 +385,70 @@ function Layout({ page: p }: { page: Page }) {
                 Independent, student-led guidance.
                 <br />
                 We may earn referral commissions.
+                {p.path === "/" && <><br/>Student and campus imagery is illustrative.</>}
               </small>
             </div>
-            <div>
-              <a href="/about">About</a>
-              <a href="/mentorship">Mentorship</a>
-              <a href={resourceHubPath}>Free NSET resources</a>
-              <a href="/contact">Contact & corrections</a>
-              <a
-                href={mentor.portfolio}
-                data-mentorship-event="mentor_portfolio_click"
-                data-placement="footer"
-              >
-                Built by Deepak Kushwaha
-              </a>
-            </div>
-            <div>
-              <a href="/editorial-policy">Editorial policy</a>
-              <a href="/application-discounts">Application discounts</a>
-              <a href="/referral-disclosure">Referral disclosure</a>
-              <a href="/community">Community</a>
-              <a href="https://www.reddit.com/r/LifeBeyondJEE/">Reddit</a>
-              <a href="/privacy">Privacy</a>
-            </div>
-            <div>
-              <a href={sst.officialInfoUrl}>Scaler admissions</a>
-              <a href={delta.officialInfoUrl}>Delta Education</a>
-            </div>
+            {p.path === "/" ? (
+              <>
+                <div>
+                  <strong>Explore</strong>
+                  <a href="/exams">Exams</a>
+                  <a href="/colleges">Colleges</a>
+                  <a href={jeeResourcePath}>Free resources</a>
+                  <a href={resourceHubPath}>NSET resources</a>
+                  <a href="/tools">Tools</a>
+                </div>
+                <div>
+                  <strong>Connect</strong>
+                  <a href="/about">About</a>
+                  <a href="/mentorship">Mentorship</a>
+                  <a href="/community">Community</a>
+                  <a href="/contact">Contact &amp; corrections</a>
+                  <a
+                    href={mentor.portfolio}
+                    data-mentorship-event="mentor_portfolio_click"
+                    data-placement="footer"
+                  >
+                    Built by Deepak Kushwaha
+                  </a>
+                </div>
+                <div>
+                  <strong>Transparency</strong>
+                  <a href="/editorial-policy">Editorial policy</a>
+                  <a href="/referral-disclosure">Referral disclosure</a>
+                  <a href="/application-discounts">Application discounts</a>
+                  <a href="/privacy">Privacy</a>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <a href="/about">About</a>
+                  <a href="/mentorship">Mentorship</a>
+                  <a href={resourceHubPath}>Free NSET resources</a>
+                  <a href="/contact">Contact & corrections</a>
+                  <a
+                    href={mentor.portfolio}
+                    data-mentorship-event="mentor_portfolio_click"
+                    data-placement="footer"
+                  >
+                    Built by Deepak Kushwaha
+                  </a>
+                </div>
+                <div>
+                  <a href="/editorial-policy">Editorial policy</a>
+                  <a href="/application-discounts">Application discounts</a>
+                  <a href="/referral-disclosure">Referral disclosure</a>
+                  <a href="/community">Community</a>
+                  <a href="https://www.reddit.com/r/LifeBeyondJEE/">Reddit</a>
+                  <a href="/privacy">Privacy</a>
+                </div>
+                <div>
+                  <a href={sst.officialInfoUrl}>Scaler admissions</a>
+                  <a href={delta.officialInfoUrl}>Delta Education</a>
+                </div>
+              </>
+            )}
           </div>
         </footer>
       </body>
@@ -446,7 +523,9 @@ write(
 );
 write(
   "robots.txt",
-  "# Public search crawlers, including Brave Search, may fetch indexable educational pages.\nUser-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: ChatGPT-User\nAllow: /\n\nSitemap: " + domain + "/sitemap.xml\n",
+  "# Public search crawlers, including Brave Search, may fetch indexable educational pages.\nUser-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: ChatGPT-User\nAllow: /\n\nSitemap: " +
+    domain +
+    "/sitemap.xml\n",
 );
 console.log(
   "Built",

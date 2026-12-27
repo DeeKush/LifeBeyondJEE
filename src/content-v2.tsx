@@ -7,7 +7,13 @@ import {
   GraduationCap,
   IndianRupee,
   Search,
-  Users,
+  ShieldCheck,
+  Clock,
+  Layers,
+  Trophy,
+  FileText,
+  Download,
+  Play,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Page } from "./pages";
@@ -23,7 +29,8 @@ import {
 } from "./model";
 import { OfficialHelp, Share } from "./interactive";
 import { subjects } from "./exam-tools";
-import { JEEResourcePromo, jeeResourcePath } from "./jee-resources";
+import { jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
+import { nsetVideos, videoUrl } from "./nset-update";
 
 const hub = "/colleges/scaler-school-of-technology";
 const resource = "/nset-preparation-resources";
@@ -189,28 +196,104 @@ const exams = [
   ],
   ["2–7 Apr", "JEE Main Session 2", "Check NTA notices"],
 ];
-function CalendarCard() {
+const homePaths = [
+  {
+    icon: ChartNoAxesCombined,
+    title: "Preparing for JEE",
+    desc: "Syllabus, revision strategies and free preparation resources.",
+    href: "/exams/jee-main-2027",
+  },
+  {
+    icon: BookOpen,
+    title: "Preparing for NSET",
+    desc: "Exam pattern, guides and practice resources.",
+    href: resource,
+  },
+  {
+    icon: GraduationCap,
+    title: "Exploring colleges",
+    desc: "Compare institutions, programmes, fees and degrees.",
+    href: "/colleges",
+  },
+  {
+    icon: CalendarDays,
+    title: "Planning admissions",
+    desc: "Understand timelines, processes and next steps.",
+    href: "/exams/calendar",
+  },
+];
+const homeResources = [
+  {
+    title: "30-Day JEE Roadmap",
+    desc: "A day-wise plan with topics, revision cycles and mock practice.",
+  },
+  {
+    title: "30-Day Print Planner",
+    desc: "A printable planner to schedule study, revision and mock tests.",
+  },
+  {
+    title: "Error Book & Mock Analysis",
+    desc: "Log mistakes, analyse mocks and plan focused revision.",
+  },
+];
+function HomeSectionTitle({
+  children,
+  subtitle,
+  href,
+  label,
+}: {
+  children: ReactNode;
+  subtitle?: string;
+  href?: string;
+  label?: string;
+}) {
   return (
-    <aside className="v2-calendar">
-      <small>2027 exam and admission calendar</small>
-      <h2>Planning your next step?</h2>
-      <p>Dates are published by the respective exam authorities.</p>
-      <ul>
-        {exams.slice(0, 3).map(([date, title, time]) => (
-          <li key={title}>
-            <span>
-              <strong>{date}</strong>
-              <br />
-              {title}
-            </span>
-            <small>{time}</small>
-          </li>
-        ))}
-      </ul>
-      <a className="button outline" href="/exams/calendar">
-        See exam calendar <CalendarDays />
-      </a>
-    </aside>
+    <div className="home-section-heading">
+      <div>
+        <h2>{children}</h2>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+      {href && (
+        <a className="home-text-link" href={href}>
+          {label} <ArrowRight />
+        </a>
+      )}
+    </div>
+  );
+}
+function HomeImageCard({
+  title,
+  desc,
+  href,
+  label,
+  image,
+  alt,
+}: {
+  title: string;
+  desc?: string;
+  href: string;
+  label: string;
+  image: string;
+  alt: string;
+}) {
+  return (
+    <a className="home-image-card" href={href}>
+      <img
+        src={image}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        width="286"
+        height="180"
+      />
+      <div className="home-image-card-body">
+        <h3>{title}</h3>
+        {desc && <p>{desc}</p>}
+        <span className="home-text-link">
+          {label} <ArrowRight />
+        </span>
+      </div>
+    </a>
   );
 }
 export function ContentHome() {
@@ -233,23 +316,47 @@ export function ContentHome() {
     ...sstLinks,
     ...toolLinks,
     ["NSET syllabus", pattern, "Exam pattern and practice"],
-    ["Free JEE PDFs", jeeResourcePath, "30-day roadmap, printable planner and error book"],
+    [
+      "Free JEE PDFs",
+      jeeResourcePath,
+      "30-day roadmap, printable planner and error book",
+    ],
     ["All resources", "/guides", "Admission and student guides"],
+    [
+      "Application discounts",
+      "/application-discounts",
+      "Referral codes and application savings",
+    ],
+    ["Student mentorship", "/mentorship", "One-to-one guidance and admissions"],
   ];
   return (
-    <>
-      <section className="v2-hero">
-        <div>
+    <div className="home-redesign">
+      <a className="home-alert" href={resource}>
+        <CalendarDays aria-hidden="true" />
+        <strong>NSET 2027 applications close 9 Jan · Exam 10 Jan</strong>
+        <span>
+          View NSET guide <ArrowRight />
+        </span>
+      </a>
+      <section className="home-hero" aria-label="Introduction">
+        <div className="home-hero-content">
           <h1>
-            Your journey doesn't
-            <br className="wide-only" /> <span>end with JEE.</span>
+            Your future goes <span>beyond JEE.</span>
           </h1>
-          <p className="lead">
-            Explore colleges, find preparation resources and make informed
-            admission decisions with useful student tools.
+          <p className="home-lead">
+            Prepare smarter, discover engineering pathways, and make informed
+            college decisions.
           </p>
+          <div className="home-actions">
+            <a className="button" href={jeeResourcePath}>
+              Explore free resources <ArrowRight />
+            </a>
+            <a className="button outline" href="/colleges">
+              Explore colleges <ArrowRight />
+            </a>
+          </div>
           <div data-v2-filter className="home-search">
-            <SearchBox label="Search colleges, exams, guides or tools" />
+            <SearchBox label="Search exams, colleges, resources, tools" />
             <div data-home-results hidden>
               <LinkCards items={search} />
               <p role="status" data-v2-empty hidden>
@@ -257,84 +364,414 @@ export function ContentHome() {
               </p>
             </div>
           </div>
-          <div className="v2-chips">
-            <a href="/exams/jee-main-2027">JEE Main 2027</a>
-            <a href={resource}>NSET 2027 guide</a>
-            <a href={jeeResourcePath}>Free JEE PDFs</a>
-            <a href={cost}>College fees</a>
+        </div>
+        <div className="home-hero-photo">
+          <img
+            src="/home/study-group.webp"
+            srcSet="/home/study-group-small.webp 360w, /home/study-group.webp 558w"
+            sizes="(max-width: 700px) 92vw, 48vw"
+            alt="Illustrative scene of students studying together at a library table"
+            width="558"
+            height="362"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+      </section>
+      <div className="home-trust">
+        <ShieldCheck aria-hidden="true" />
+        <strong>Independent, student-led guidance</strong>
+        <span>
+          Free resources · <a href="/editorial-policy">Clear sources</a> ·{" "}
+          <a href="/referral-disclosure">Referral disclosure</a>
+        </span>
+      </div>
+      <section className="home-section" aria-labelledby="home-pathways">
+        <h2 id="home-pathways">What are you looking for?</h2>
+        <div className="home-grid four">
+          {homePaths.map(({ icon: Icon, title, desc, href }) => (
+            <a className="home-path-card" href={href} key={href}>
+              <span className="home-icon">
+                <Icon aria-hidden="true" />
+              </span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <ArrowRight className="home-arrow" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="home-section">
+        <HomeSectionTitle href="/exams/calendar" label="View exam calendar">
+          Upcoming exams &amp; deadlines
+        </HomeSectionTitle>
+        <div className="home-grid three home-deadlines">
+          {[
+            ["9", "SST application deadline", "11:59 PM IST", admission],
+            ["10", "NSET January exam", "11:00 AM–12:30 PM IST", pattern],
+            [
+              "20–28",
+              "JEE Main Session 1",
+              "20, 21, 22, 23, 24 & 28 Jan",
+              "/exams/jee-main-2027",
+            ],
+          ].map(([day, title, detail, href]) => (
+            <a href={href} className="home-date-card" key={title}>
+              <span className="home-date">
+                <strong>{day}</strong>
+                <span>JAN</span>
+              </span>
+              <span className="home-date-copy">
+                <strong>{title}</strong>
+                <small>{detail}</small>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="home-section" id="free-resources">
+        <HomeSectionTitle
+          subtitle="Practical tools to plan, revise and analyse your mocks. All free."
+          href={jeeResourcePath}
+          label="View all resources"
+        >
+          Free JEE preparation <span>resources</span>
+        </HomeSectionTitle>
+        <div className="home-grid three">
+          {jeeResources.map((r, i) => (
+            <article className="home-resource-card" key={r.id}>
+              <a
+                href={jeeResourcePath + "#" + r.id}
+                className="home-pdf-cover"
+                aria-label={"Preview " + homeResources[i].title}
+              >
+                <img
+                  src={
+                    "/home/" +
+                    r.file +
+                    "-" +
+                    r.preview[0] +
+                    ".webp"
+                  }
+                  loading="lazy"
+                  decoding="async"
+                  alt={"Actual first page of " + r.name}
+                />
+              </a>
+              <div className="home-resource-body">
+                <h3>{homeResources[i].title}</h3>
+                <p>{homeResources[i].desc}</p>
+                <div className="home-pdf-meta">
+                  <FileText size={17} aria-hidden="true" />
+                  {r.pages} pages
+                </div>
+                <div className="home-resource-actions">
+                  <a
+                    className="button outline"
+                    href={pdfPath(r.file)}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={
+                      "Preview " +
+                      homeResources[i].title +
+                      " PDF (opens in new tab)"
+                    }
+                  >
+                    Preview
+                  </a>
+                  <a
+                    className="button"
+                    href={pdfPath(r.file)}
+                    download
+                    data-jee-download={r.id}
+                    aria-label={"Download " + homeResources[i].title + " PDF"}
+                  >
+                    Download PDF <Download size={17} />
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="home-nset" id="nset">
+        <div className="home-nset-copy">
+          <h2>
+            Preparing for <span>NSET 2027?</span>
+          </h2>
+          <p>
+            Get the key details, exam pattern, and a focused preparation plan
+            for the NSET January exam.
+          </p>
+          <div className="home-nset-stats">
+            <span>
+              <Clock aria-hidden="true" />
+              90 min
+            </span>
+            <span>
+              <Layers aria-hidden="true" />
+              25 questions
+            </span>
+            <span>
+              <Trophy aria-hidden="true" />
+              100 marks
+            </span>
+          </div>
+          <div className="home-nset-date">
+            <CalendarDays aria-hidden="true" /> Exam date: 10 January 2027
+          </div>
+          <div className="home-actions">
+            <a href={resource} className="button">
+              Explore free NSET guide <ArrowRight />
+            </a>
+            <a href={pattern} className="home-text-link">
+              Exam pattern &amp; syllabus <ArrowRight />
+            </a>
           </div>
         </div>
-        <CalendarCard />
-      </section>
-      <JEEResourcePromo />
-      <section>
-        <div className="row">
-          <h2>Popular student tools</h2>
-          <a href="/tools">
-            All tools <ArrowRight />
-          </a>
+        <div className="home-videos" aria-label="Related NSET videos">
+          {nsetVideos.map((v) => (
+            <article className="home-video" key={v.id}>
+              <div className="video-shell">
+                <button
+                  type="button"
+                  className="video-preview-button"
+                  data-feature-video={v.id}
+                  data-video-title={v.title}
+                  aria-label={"Play " + v.title}
+                >
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="480"
+                    height="360"
+                    src={"https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg"}
+                    alt=""
+                  />
+                  <span className="video-play">
+                    <Play fill="currentColor" aria-hidden="true" />
+                  </span>
+                  <span className="video-duration">{v.duration}</span>
+                </button>
+              </div>
+              <div>
+                <a href={videoUrl(v.id)} target="_blank" rel="noopener">
+                  {v.title}
+                </a>
+                <small>{v.creator}</small>
+              </div>
+            </article>
+          ))}
         </div>
-        <LinkCards
-          items={[toolLinks[1], toolLinks[3], toolLinks[0], toolLinks[4]]}
+      </section>
+      <section className="home-section">
+        <HomeSectionTitle href="/tools" label="See all tools">
+          Tools that actually <span>help</span>
+        </HomeSectionTitle>
+        <div className="home-grid two">
+          <article className="home-tool-card">
+            <div className="home-tool-heading">
+              <span className="home-icon">
+                <Calculator aria-hidden="true" />
+              </span>
+              <div>
+                <h3>JEE marks calculator</h3>
+                <p>
+                  Calculate Paper 1 raw marks from correct and incorrect
+                  answers.
+                </p>
+              </div>
+            </div>
+            <form className="home-quick-form" data-home-tool="marks">
+              <div className="home-tool-fields">
+                <label>
+                  Correct answers
+                  <input
+                    name="correct"
+                    type="number"
+                    min="0"
+                    max="75"
+                    step="1"
+                    defaultValue="60"
+                    required
+                  />
+                </label>
+                <label>
+                  Incorrect answers
+                  <input
+                    name="wrong"
+                    type="number"
+                    min="0"
+                    max="75"
+                    step="1"
+                    defaultValue="10"
+                    required
+                  />
+                </label>
+              </div>
+              <div className="home-tool-result">
+                <span>Raw marks</span>
+                <output aria-live="polite">230</output>
+                <small>out of 300</small>
+              </div>
+            </form>
+            <a className="home-text-link" href={marks}>
+              Calculate marks in detail <ArrowRight />
+            </a>
+          </article>
+          <article className="home-tool-card">
+            <div className="home-tool-heading">
+              <span className="home-icon">
+                <IndianRupee aria-hidden="true" />
+              </span>
+              <div>
+                <h3>College cost calculator</h3>
+                <p>Estimate tuition and living costs for your programme.</p>
+              </div>
+            </div>
+            <form className="home-quick-form" data-home-tool="cost">
+              <div className="home-tool-fields">
+                <label>
+                  Tuition / year (₹)
+                  <input
+                    name="tuition"
+                    type="number"
+                    min="0"
+                    max="100000000"
+                    step="1000"
+                    defaultValue="250000"
+                    required
+                  />
+                </label>
+                <label>
+                  Living / year (₹)
+                  <input
+                    name="living"
+                    type="number"
+                    min="0"
+                    max="100000000"
+                    step="1000"
+                    defaultValue="100000"
+                    required
+                  />
+                </label>
+                <label>
+                  Duration (years)
+                  <select name="years" defaultValue="4">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="home-tool-result">
+                <span>Total estimated cost</span>
+                <output aria-live="polite">₹14,00,000</output>
+                <small>Before any extras</small>
+              </div>
+            </form>
+            <a className="home-text-link" href={cost}>
+              Estimate college costs in detail <ArrowRight />
+            </a>
+          </article>
+        </div>
+      </section>
+      <section className="home-section">
+        <HomeSectionTitle subtitle="Explore different routes to engineering, understand eligibility and compare what matters.">
+          Your options <span>beyond JEE</span>
+        </HomeSectionTitle>
+        <div className="home-grid three">
+          <HomeImageCard
+            title="Engineering entrance exams"
+            desc="JEE, NSET and other options."
+            href="/exams"
+            label="Explore exams"
+            image="/home/exams.webp"
+            alt="Illustration of a student preparing for an exam"
+          />
+          <HomeImageCard
+            title="Explore colleges"
+            desc="Admissions, degree pathways and fees."
+            href="/colleges"
+            label="Find colleges"
+            image="/home/colleges.webp"
+            alt="Illustration of students walking together on a college campus"
+          />
+          <HomeImageCard
+            title="College cost & decisions"
+            desc="Compare affordability and important questions."
+            href={cost}
+            label="Get guidance"
+            image="/home/decisions.webp"
+            alt="Illustration of a student researching college options"
+          />
+        </div>
+      </section>
+      <section className="home-section">
+        <HomeSectionTitle href="/guides" label="View all guides">
+          Latest guides &amp; updates
+        </HomeSectionTitle>
+        <div className="home-grid three">
+          <HomeImageCard
+            title="NSET 2027 exam pattern"
+            href={pattern}
+            label="Read guide"
+            image="/home/exam-guide.webp"
+            alt="Illustrative exam answer sheet and pencil"
+          />
+          <HomeImageCard
+            title="Scaler admission guide"
+            href={admission}
+            label="Read guide"
+            image="/home/campus.webp"
+            alt="Illustrative academic building, not the Scaler campus"
+          />
+          <HomeImageCard
+            title="Degree & academic pathways"
+            href="/guides/sst-degree-options"
+            label="Read guide"
+            image="/home/books.webp"
+            alt="Illustration of engineering textbooks"
+          />
+        </div>
+      </section>
+      <section className="home-mentorship" data-mentorship-section="homepage">
+        <div>
+          <h2>
+            Real guidance, from a <span>student perspective.</span>
+          </h2>
+          <p>
+            LifeBeyondJEE is independently run by Deepak Kushwaha, a student who
+            has been through the JEE journey.
+          </p>
+          <div className="home-actions">
+            <a
+              className="button"
+              href="/mentorship"
+              data-mentorship-event="mentorship_page_click"
+              data-placement="homepage"
+            >
+              Explore 1:1 mentorship <ArrowRight />
+            </a>
+            <a className="button outline" href="/community">
+              Join the student community <ArrowRight />
+            </a>
+          </div>
+          <small>
+            Independent guidance. Some application links may earn us a{" "}
+            <a href="/referral-disclosure">referral commission</a>.
+          </small>
+        </div>
+        <img
+          src="/home/planning.webp"
+          loading="lazy"
+          decoding="async"
+          width="365"
+          height="247"
+          alt="Illustrative study planning notebook with exam, college and application checklist"
         />
       </section>
-      <section>
-        <div className="row">
-          <h2>Find guidance for your next decision</h2>
-          <a href="/guides">
-            Browse guides <ArrowRight />
-          </a>
-        </div>
-        <div className="v2-cards three">
-          {[
-            [
-              GraduationCap,
-              "Explore colleges",
-              "/colleges",
-              "Explore institutions, qualifications and costs.",
-            ],
-            [
-              BookOpen,
-              "Prepare for exams",
-              "/exams",
-              "Free resources and preparation plans.",
-            ],
-            [
-              Users,
-              "Student experiences",
-              review,
-              "Firsthand perspectives and questions to ask.",
-            ],
-          ].map(([Icon, title, href, desc]) => {
-            const I = Icon as typeof GraduationCap;
-            return (
-              <a className="v2-card" href={href as string} key={href as string}>
-                <span className="icon">
-                  <I />
-                </span>
-                <strong>{title as string}</strong>
-                <small>{desc as string}</small>
-              </a>
-            );
-          })}
-        </div>
-      </section>
-      <section>
-        <h2>Latest guides</h2>
-        <LinkCards
-          items={[
-            sstLinks[1],
-            sstLinks[2],
-            [
-              "JEE Main 2027 guide",
-              "/exams/jee-main-2027",
-              "January and April sessions and marking rules.",
-            ],
-          ]}
-        />
-      </section>
-      <CommunityCTA />
-    </>
+    </div>
   );
 }
 export function ToolsHub() {
@@ -863,14 +1300,41 @@ export const v2Pages: Page[] = [
         />
         <section className="note">
           <h2>How to choose an engineering college in India</h2>
-          <p>Build a shortlist from programmes you can realistically enter and afford. Compare the actual qualification, curriculum and total four-year expenses. If you are considering a new-age computer science programme, ask which institution awards the credential and what separate enrolment or examinations are required.</p>
+          <p>
+            Build a shortlist from programmes you can realistically enter and
+            afford. Compare the actual qualification, curriculum and total
+            four-year expenses. If you are considering a new-age computer
+            science programme, ask which institution awards the credential and
+            what separate enrolment or examinations are required.
+          </p>
           <ul>
-            <li>Check the college's current admission route and your eligibility using the <a href="/exams">engineering entrance exam guide</a>.</li>
-            <li>Compare tuition, housing, food, university fees and refundable deposits with the <a href={cost}>college cost calculator</a>.</li>
-            <li>Review actual student projects, the published curriculum and career outcome methodology. Ask how many students the reported figures represent.</li>
-            <li>Compare alternatives using the <a href="/tools/college-roi-calculator">education ROI calculator</a> with your own income and cost assumptions.</li>
+            <li>
+              Check the college's current admission route and your eligibility
+              using the <a href="/exams">engineering entrance exam guide</a>.
+            </li>
+            <li>
+              Compare tuition, housing, food, university fees and refundable
+              deposits with the <a href={cost}>college cost calculator</a>.
+            </li>
+            <li>
+              Review actual student projects, the published curriculum and
+              career outcome methodology. Ask how many students the reported
+              figures represent.
+            </li>
+            <li>
+              Compare alternatives using the{" "}
+              <a href="/tools/college-roi-calculator">
+                education ROI calculator
+              </a>{" "}
+              with your own income and cost assumptions.
+            </li>
           </ul>
-          <p>If a programme requires parallel degree enrolment, read the <a href="/guides/sst-degree-options">qualification comparison</a> and confirm the awarding institution's policies before deciding. Review the offer and refund terms before paying a deposit.</p>
+          <p>
+            If a programme requires parallel degree enrolment, read the{" "}
+            <a href="/guides/sst-degree-options">qualification comparison</a>{" "}
+            and confirm the awarding institution's policies before deciding.
+            Review the offer and refund terms before paying a deposit.
+          </p>
         </section>
         <CommunityCTA />
       </>
@@ -1001,20 +1465,100 @@ export const v2Pages: Page[] = [
         <section className="note" id="exam-alternatives">
           <h2>Which entrance exams can you take besides JEE?</h2>
           <table>
-            <caption>Example admission routes and official information, checked 22 December 2026</caption>
-            <thead><tr><th scope="col">Exam</th><th scope="col">Admission pathway</th><th scope="col">Current information</th></tr></thead>
+            <caption>
+              Example admission routes and official information, checked 22
+              December 2026
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Exam</th>
+                <th scope="col">Admission pathway</th>
+                <th scope="col">Current information</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><th scope="row">JEE Main</th><td>Engineering admission through participating institutions and eligibility for JEE Advanced.</td><td><a href="/exams/jee-main-2027">2027 guide</a> and <a href="https://examination.nta.gov.in/exams/jee/">NTA</a>.</td></tr>
-              <tr><th scope="row">BITSAT</th><td>BITS Pilani first-degree admission route.</td><td><a href="https://admissions.bits-pilani.ac.in/">Official BITS admissions</a>. Confirm the 2027 application calendar.</td></tr>
-              <tr><th scope="row">VITEEE</th><td>Engineering admission to VIT institutions through the exam and counselling.</td><td><a href="https://viteee.vit.ac.in/">Official 2027 VITEEE</a> lists 31 March as its application deadline.</td></tr>
-              <tr><th scope="row">Scaler NSET</th><td>SST test and interviews, with a published fast-track route for eligible candidates.</td><td><a href={admission}>January 2027 admission guide</a> and <a href={sst.officialInfoUrl}>Scaler admissions</a>.</td></tr>
-              <tr><th scope="row">Newton NSAT</th><td>Newton School of Technology admission route.</td><td><a href="https://www.newtonschool.co/newton-school-of-technology-nst/nsat">Official NSAT 2027 information</a>.</td></tr>
-              <tr><th scope="row">Polaris PAT</th><td>Polaris School of Technology admission information.</td><td><a href="https://polariscampus.com/admissions">Official admissions</a>. Confirm dates for the current intake.</td></tr>
+              <tr>
+                <th scope="row">JEE Main</th>
+                <td>
+                  Engineering admission through participating institutions and
+                  eligibility for JEE Advanced.
+                </td>
+                <td>
+                  <a href="/exams/jee-main-2027">2027 guide</a> and{" "}
+                  <a href="https://examination.nta.gov.in/exams/jee/">NTA</a>.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">BITSAT</th>
+                <td>BITS Pilani first-degree admission route.</td>
+                <td>
+                  <a href="https://admissions.bits-pilani.ac.in/">
+                    Official BITS admissions
+                  </a>
+                  . Confirm the 2027 application calendar.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">VITEEE</th>
+                <td>
+                  Engineering admission to VIT institutions through the exam and
+                  counselling.
+                </td>
+                <td>
+                  <a href="https://viteee.vit.ac.in/">Official 2027 VITEEE</a>{" "}
+                  lists 31 March as its application deadline.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Scaler NSET</th>
+                <td>
+                  SST test and interviews, with a published fast-track route for
+                  eligible candidates.
+                </td>
+                <td>
+                  <a href={admission}>January 2027 admission guide</a> and{" "}
+                  <a href={sst.officialInfoUrl}>Scaler admissions</a>.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Newton NSAT</th>
+                <td>Newton School of Technology admission route.</td>
+                <td>
+                  <a href="https://www.newtonschool.co/newton-school-of-technology-nst/nsat">
+                    Official NSAT 2027 information
+                  </a>
+                  .
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Polaris PAT</th>
+                <td>Polaris School of Technology admission information.</td>
+                <td>
+                  <a href="https://polariscampus.com/admissions">
+                    Official admissions
+                  </a>
+                  . Confirm dates for the current intake.
+                </td>
+              </tr>
             </tbody>
           </table>
           <h3>How should you prioritise preparation?</h3>
-          <p>Keep your JEE and board preparation on schedule, particularly physics, chemistry and mathematics. Add institution-specific aptitude or interview practice once you understand each test. Record separate deadlines, exam fees, eligibility and counselling requirements. Compare the exact qualification and total cost in the <a href="/colleges">college decision guide</a> before choosing where to apply.</p>
-          <p>For January NSET, use the <a href={resource}>free preparation resources</a> and the <a href="/nset-registration-guide">registration checklist</a>. Check each provider for updated rules and dates before making an application.</p>
+          <p>
+            Keep your JEE and board preparation on schedule, particularly
+            physics, chemistry and mathematics. Add institution-specific
+            aptitude or interview practice once you understand each test. Record
+            separate deadlines, exam fees, eligibility and counselling
+            requirements. Compare the exact qualification and total cost in the{" "}
+            <a href="/colleges">college decision guide</a> before choosing where
+            to apply.
+          </p>
+          <p>
+            For January NSET, use the{" "}
+            <a href={resource}>free preparation resources</a> and the{" "}
+            <a href="/nset-registration-guide">registration checklist</a>. Check
+            each provider for updated rules and dates before making an
+            application.
+          </p>
         </section>
       </>
     ),
@@ -1088,7 +1632,11 @@ export const v2Pages: Page[] = [
           Use the official syllabus to identify topics, solve a timed paper,
           then review errors by concept and time spent. Revisit weak chapters
           before attempting another timed paper. Compare practice marks only
-          against your own prior results. Download the <a href={jeeResourcePath}>free 30-day roadmap, printable planner and mock analysis error book</a>.
+          against your own prior results. Download the{" "}
+          <a href={jeeResourcePath}>
+            free 30-day roadmap, printable planner and mock analysis error book
+          </a>
+          .
         </p>,
       ],
       [
@@ -1396,8 +1944,24 @@ export const v2Pages: Page[] = [
         />
         <section className="note">
           <h2>What should you check before paying an application fee?</h2>
-          <p>Confirm the provider and intake, the base fee or course price, and the final amount shown in its payment portal. An application discount relates to that individual transaction. College tuition scholarships have separate criteria and should be documented in the admission offer before you rely on them in your budget.</p>
-          <p>Eligible Scaler NSET learner referrals may reduce the application fee. Delta Education's separate programme applies to eligible preparation course purchases. If a referral reduction does not appear, confirm the current terms with the provider before paying. Use the <a href="/tools/fee-savings-calculator">fee savings calculator</a> to check the arithmetic and the <a href={resource}>free NSET resources</a> to decide whether paid preparation is useful for you.</p>
+          <p>
+            Confirm the provider and intake, the base fee or course price, and
+            the final amount shown in its payment portal. An application
+            discount relates to that individual transaction. College tuition
+            scholarships have separate criteria and should be documented in the
+            admission offer before you rely on them in your budget.
+          </p>
+          <p>
+            Eligible Scaler NSET learner referrals may reduce the application
+            fee. Delta Education's separate programme applies to eligible
+            preparation course purchases. If a referral reduction does not
+            appear, confirm the current terms with the provider before paying.
+            Use the{" "}
+            <a href="/tools/fee-savings-calculator">fee savings calculator</a>{" "}
+            to check the arithmetic and the{" "}
+            <a href={resource}>free NSET resources</a> to decide whether paid
+            preparation is useful for you.
+          </p>
         </section>
         <p>
           <a href="/referral-disclosure">Referral disclosure</a>

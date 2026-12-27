@@ -535,7 +535,7 @@ export const pages: Page[] = [
     searchTitle: "LifeBeyondJEE | Colleges, Exams & Student Tools",
     description:
       "Explore engineering colleges, JEE Main 2027 and NSET preparation, free student tools, admission guides and independent student experiences.",
-    modified: "2026-12-20",
+    modified: "2026-12-28",
     body: <ContentHome />,
   },
   ...offers.map((o) => ({
@@ -951,3 +951,4 @@ export const pages: Page[] = [
     hidden: true,
   },
 ];
+

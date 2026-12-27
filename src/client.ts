@@ -289,6 +289,14 @@ initInteractive(track);
 initContentV2(track);
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-feature-video]")) {
+  if (button.closest(".home-video")) {
+    const thumb = button.querySelector("img");
+    if (thumb) {
+      const fallback = () => { thumb.hidden = true; button.classList.add("thumbnail-unavailable"); };
+      thumb.addEventListener("error", fallback);
+      if (thumb.complete && !thumb.naturalWidth) fallback();
+    }
+  }
   button.addEventListener("click", () => {
     const id = button.dataset.featureVideo ?? "";
     if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
@@ -305,3 +313,4 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-feature
 for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-jee-download]")) {
   link.addEventListener("click", () => track("resource_pdf_download", {resource_id: link.dataset.jeeDownload ?? ""}));
 }
+
