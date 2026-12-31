@@ -266,7 +266,7 @@ test("Delta dashboard evidence and checkout guidance stay distinct", () => {
 
 test("new resource downloads, current video references and indexable route", () => {
   const html = readFileSync("dist/jee-preparation-resources.html", "utf8");
-  for (const [name, pages] of [["30-Day-Roadmap", "55"], ["30-Day-Print-Planner", "6"], ["Error-Book-and-Mock-Analysis", "8"]]) {
+  for (const [name, pages] of [["Maths-Cheat-Sheet","56"],["30-Day-Roadmap", "55"], ["30-Day-Print-Planner", "6"], ["Error-Book-and-Mock-Analysis", "8"]]) {
     const file = "LifeBeyondJEE-" + name + ".pdf";
     assert.ok(html.includes(file));
     assert.ok(html.includes(pages + " pages"));
@@ -299,4 +299,21 @@ test("NSET guide jump targets, study plans, sources and JEE practice", () => {
       assert.ok(jee.includes('href="https://www.scaler.com/school-of-technology/resources/jee-pyq/'+topic+'"'));
     }
   }
+});
+
+test("The original maths PDF and NSET offer date remain reachable", () => {
+  const read = (route:string) => readFileSync("dist/"+route+".html","utf8");
+  const file = "/resources/jee/"+"LifeBeyondJEE-Maths-Cheat-Sheet"+".pdf";
+  for(const path of ["index","jee-preparation-resources","exams/jee-main-2027"]){
+    const html = read(path);
+    assert.ok(html.includes('href="'+file+'"'),path);
+    assert.ok(html.includes('data-jee-download="maths-cheat-sheet"'),path);
+    assert.ok(html.includes('data-jee-preview="maths-cheat-sheet"'),path);
+    assert.ok(html.includes('id="jee-pyqs"'),path);
+  }
+  const jee=read("jee-preparation-resources");
+  assert.ok(jee.includes('id="downloads"') && jee.includes('id="mock-analysis"'));
+  assert.ok(jee.includes('href="https://drive.google.com/file/d/1Y_ugwf2a3Sgufwpm0WBq8F49TdeViNUx/view"'));
+  assert.equal((jee.match(/<article class="download-card"/g)||[]).length,4);
+  assert.ok(read("guides/scaler-nset-admission").includes("28 Jan"));
 });

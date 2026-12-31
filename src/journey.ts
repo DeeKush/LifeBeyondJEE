@@ -4,7 +4,7 @@ export const milestones = [
   ["NSET", "2027-01-10T00:00:00+05:30"],
   ["Result", "2027-01-12T00:00:00+05:30"],
   ["Interviews begin", "2027-01-13T00:00:00+05:30"],
-  ["Final offer", "2027-01-16T00:00:00+05:30"],
+  ["Final offer", "2027-01-28T00:00:00+05:30"],
 ] as const;
 export const checklist = [
   "Check eligibility",

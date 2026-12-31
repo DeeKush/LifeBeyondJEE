@@ -536,7 +536,7 @@ export const pages: Page[] = [
     searchTitle: "LifeBeyondJEE | Colleges, Exams & Student Tools",
     description:
       "Explore engineering colleges, JEE Main 2027 and NSET preparation, free student tools, admission guides and independent student experiences.",
-    modified: "2026-12-28",
+    modified: "2026-12-31",
     body: <ContentHome />,
   },
   ...offers.map((o) => ({
@@ -580,6 +580,7 @@ export const pages: Page[] = [
   })),
   {
     path: "/guides",
+    modified: "2026-12-31",
     title: "JEE and NSET preparation resources and admission guides",
     searchTitle: "Free JEE & NSET 2027 Preparation Resources | LifeBeyondJEE",
     description:
@@ -719,9 +720,9 @@ export const pages: Page[] = [
   })),
   {
     path: jeeResourcePath,
-    title: "Free JEE Main 2027 preparation resources",
-    searchTitle: "Free JEE Main 2027 PDFs: 30-Day Roadmap, Planner & Error Book",
-    description: "Preview and download three free JEE Main 2027 PDFs: 30-day roadmap, printable revision planner and mock analysis error book. Practise chapter-wise JEE Main PYQs with Scaler.",
+    title: "JEE Main 2027 Maths Cheat Sheet and free study resources",
+    searchTitle: "JEE Main 2027 Maths Cheat Sheet, Free PDFs & Chapter PYQs",
+    description: "Download the free 56-page JEE Main Maths Cheat Sheet, study roadmap, printable planner and error book. Practise chapter-wise PYQs and build a mock.",
     modified: "2026-12-31",
     body: <JEEResources />,
   },

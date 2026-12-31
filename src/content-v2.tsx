@@ -31,7 +31,7 @@ import {
 } from "./model";
 import { OfficialHelp, Share } from "./interactive";
 import { subjects } from "./exam-tools";
-import { JeePractice, jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
+import { JeePractice, MathsLinks, mathsSheet, jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
 import { nsetVideos, videoUrl } from "./nset-update";
 
 const hub = "/colleges/scaler-school-of-technology";
@@ -225,6 +225,7 @@ const homePaths = [
   },
 ];
 const homeResources = [
+  { title: "Maths Cheat Sheet", desc: "Revise 42 patterns, check formulas and try a related PYQ." },
   {
     title: "30-Day JEE Roadmap",
     desc: "A day-wise plan with topics, revision cycles and mock practice.",
@@ -300,6 +301,8 @@ function HomeImageCard({
 }
 export function ContentHome() {
   const search: Link[] = [
+    [mathsSheet.name, jeeResourcePath+"#maths-cheat-sheet", "Math mathematics cheat sheet formulas patterns shortcuts PDF"],
+    ["Chapter-wise JEE Main PYQs",jeeResourcePath+"#jee-pyqs","Solv PYQ maths chemistry physics mock papers"],
     [
       "JEE Main 2027",
       "/exams/jee-main-2027",
@@ -356,6 +359,10 @@ export function ContentHome() {
             <a className="button outline" href="/colleges">
               Explore colleges <ArrowRight />
             </a>
+          </div>
+          <div className="home-shortcuts">
+            <a href="#home-pdf-maths-cheat-sheet">Maths Cheat Sheet</a>
+            <a href="#jee-pyqs">Chapter-wise PYQs</a>
           </div>
           <div data-v2-filter className="home-search">
             <SearchBox label="Search exams, colleges, resources, tools" />
@@ -433,19 +440,19 @@ export function ContentHome() {
       </section>
       <section className="home-section" id="free-resources">
         <HomeSectionTitle
-          subtitle="Practical tools to plan, revise and analyse your mocks. All free."
+          subtitle="Preview any PDF or download it for offline revision. No sign-up needed."
           href={jeeResourcePath}
           label="View all resources"
         >
           Free JEE preparation <span>resources</span>
         </HomeSectionTitle>
-        <div className="home-grid three">
+        <div className="home-grid four home-pdfs">
           {jeeResources.map((r, i) => (
-            <article className="home-resource-card" key={r.id}>
+            <article className="home-resource-card" key={r.id} id={"home-pdf-"+r.id}>
               <a
-                href={jeeResourcePath + "#" + r.id}
-                className="home-pdf-cover"
-                aria-label={"Preview " + homeResources[i].title}
+                href={pdfPath(r.file)} target="_blank" rel="noopener" data-jee-preview={r.id}
+                className="home-pdf-cover" data-placement="home_preview"
+                aria-label={"Preview " + homeResources[i].title + " PDF (new tab)"}
               >
                 <img
                   src={
@@ -469,7 +476,7 @@ export function ContentHome() {
                 </div>
                 <div className="home-resource-actions">
                   <a
-                    className="button outline"
+                    className="button outline" data-jee-preview={r.id} data-placement="home"
                     href={pdfPath(r.file)}
                     target="_blank"
                     rel="noopener"
@@ -485,8 +492,8 @@ export function ContentHome() {
                     className="button"
                     href={pdfPath(r.file)}
                     download
-                    data-jee-download={r.id}
-                    aria-label={"Download " + homeResources[i].title + " PDF"}
+                    data-jee-download={r.id} data-placement="home"
+                    aria-label={"Download PDF: " + homeResources[i].title}
                   >
                     Download PDF <Download size={17} />
                   </a>
@@ -495,8 +502,9 @@ export function ContentHome() {
             </article>
           ))}
         </div>
+        <JeePractice home />
       </section>
-      <section className="home-nset" id="nset">
+      <section className="home-nset" id="nset" data-intake="january">
         <div className="home-nset-copy">
           <h2>
             Preparing for <span>NSET 2027?</span>
@@ -1645,14 +1653,14 @@ export const v2Pages: Page[] = [
           before attempting another timed paper. Compare practice marks only
           against your own prior results. Download the{" "}
           <a href={jeeResourcePath}>
-            free 30-day roadmap, printable planner and mock analysis error book
+            free Maths Cheat Sheet, 30-day roadmap, planner and error book
           </a>
           .
         </p>,
       ],
       [
         "Chapter-wise PYQs and mock tests",
-        <JeePractice />,
+        <><MathsLinks place="jee_exam"/><p>Use the <a href={jeeResourcePath+"#maths-cheat-sheet"}>Maths Cheat Sheet</a> for a quick formula check before attempting chapter questions.</p><JeePractice /></>,
       ],
       [
         "Percentile and rank",

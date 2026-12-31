@@ -27,7 +27,7 @@ export const articles: {
 }[] = [
   {
     path: admission,
-    modified: "2026-12-28",
+    modified: "2026-12-31",
     title: "Scaler NSET 2027 registration, eligibility and dates",
     category: "Admissions",
     description:
@@ -67,17 +67,17 @@ export const articles: {
         "January timeline",
         <>
           <table>
-            <caption>January 2027 intake, checked 22 December 2026 (IST)</caption>
+            <caption>January 2027 intake, checked 31 December 2026 (IST)</caption>
             <thead><tr><th scope="col">Milestone</th><th scope="col">Date</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Application deadline</th><td>9 Jan, 11:59 pm</td></tr>
+              <tr><th scope="row">Application deadline</th><td>9 Jan, 11:59 pm IST</td></tr>
               <tr><th scope="row">NSET</th><td>10 Jan</td></tr>
               <tr><th scope="row">Result</th><td>12 Jan</td></tr>
-              <tr><th scope="row">Interviews from</th><td>13 Jan</td></tr>
-              <tr><th scope="row">Final offer</th><td>16 Jan</td></tr>
+              <tr><th scope="row">Interviews from</th><td>13 Jan onwards</td></tr>
+              <tr><th scope="row">Final offer</th><td>28 Jan</td></tr>
             </tbody>
           </table>
-          <p>Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. Use the <a href={registration}>registration checklist and application troubleshooting guide</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
+          <p>The <a href={sst.officialInfoUrl}>official January timeline</a> was checked on 31 December 2026. Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. Use the <a href={registration}>registration checklist and application troubleshooting guide</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
         </>,
       ],
       [

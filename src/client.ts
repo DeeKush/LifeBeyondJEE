@@ -312,9 +312,13 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-feature
   });
 }
 for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-jee-download]")) {
-  link.addEventListener("click", () => track("resource_pdf_download", {resource_id: link.dataset.jeeDownload ?? ""}));
+  link.addEventListener("click", () => track("resource_pdf_download", {resource_id: link.dataset.jeeDownload ?? "", placement:link.dataset.placement || "jee_prep"}));
 }
 
 
 const studyPlan = document.querySelector<HTMLElement>(".study-plan");
 if (studyPlan) initStudyPlan(studyPlan);
+
+for(const link of document.querySelectorAll<HTMLAnchorElement>("a[data-jee-preview]")){
+  link.addEventListener("click",()=>track("resource_pdf_preview",{resource_id:link.dataset.jeePreview!,placement:link.dataset.placement||"jee_prep"}));
+}

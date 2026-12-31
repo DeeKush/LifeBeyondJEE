@@ -1707,3 +1707,39 @@ body[data-path="/"] footer strong{color:#fff}
 .study .actions a+a:hover{text-decoration:underline}
 .study-hero{margin:12px 0 16px;gap:16px}
 }
+
+/* Keep the existing download actions together in phone webviews. */
+.home-shortcuts,.sheet-links{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.home-shortcuts{margin:-5px 0 12px;font-size:.92rem}
+.home-shortcuts a{min-height:44px;display:inline-flex;align-items:center;font-weight:650;text-underline-offset:4px}
+.home-pdfs + .jee-practice{margin-top:20px}
+.home-pdfs .home-resource-actions{grid-template-columns:1fr}
+.home-pdfs article,.sheet-hero,.jee-practice,.download-card{scroll-margin-top:90px}
+.sheet-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,30%);align-items:center;gap:36px;padding:26px 0 30px;border-bottom:1px solid var(--border)}
+.sheet-hero h1{margin:8px 0 14px;font-size:clamp(2.2rem,4vw,3.55rem);letter-spacing:-.046em}
+.sheet-hero img{display:block;width:auto;max-width:100%;height:auto;max-height:330px;margin:auto;box-shadow:0 6px 20px #15265a20}
+.sheet-hero .fine{margin:12px 0}
+.sheet-index{max-width:78ch}
+.sheet-index h2{margin-top:26px}
+.sheet-links{gap:10px}
+.sheet-links a{min-height:46px}
+.jee-practice .chapter-list{background:transparent;border:0;padding:0;margin:12px 0}
+.jee-practice .chapter-list summary{padding:12px 0;font-weight:700;color:var(--ink)}
+.jee-practice .chapter-list div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+.jee-practice .chapter-list a{min-height:46px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.92rem;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.jee-practice .chapter-list a svg{flex:none}
+@media(min-width:761px){#downloads .download-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.jee-practice .chapter-list div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+.sheet-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}
+.sheet-hero img{max-height:264px}
+.sheet-hero h1{font-size:clamp(1.86rem,8.1vw,2.45rem)}
+.sheet-hero p{margin:10px 0}
+.sheet-links a.button{min-height:46px;font-size:.9rem;padding:10px;flex:auto}
+.home-shortcuts{gap:4px 12px;font-size:.87rem;margin:0 0 6px}
+.home-pdfs.home-grid.four{grid-template-columns:minmax(0,1fr)}
+.home-pdfs .home-resource-actions{grid-template-columns:1fr 1.2fr}
+.home-pdfs .home-resource-actions .button{min-height:46px}
+.jee-practice .chapter-list a{font-size:.88rem}
+}
+@media(max-width:420px){.jee-practice .chapter-list div{grid-template-columns:minmax(0,1fr)}}
