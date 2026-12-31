@@ -1,3 +1,4 @@
+import { StudyGuide } from "./nset-study";
 import {
   AdmissionTimeline,
   Eligibility,
@@ -627,7 +628,7 @@ export const pages: Page[] = [
         : path === admission ? "Scaler NSET 2027: Eligibility, Dates & Admission" : path === registration ? "Scaler NSET Registration 2027: How to Apply" : undefined,
     article: true,
     articleSources: sources,
-    body: (
+    body: path === pattern ? <StudyGuide sections={sections} sources={sources}/> : (
       <>
         <h1>{title}</h1>
         <p className="lead">{description}</p>
@@ -640,18 +641,6 @@ export const pages: Page[] = [
                 {content}
               </section>
             ))}
-            {path === pattern && (
-              <p>
-                Browse the{" "}
-                <a href={resourceHubPath}>free NSET preparation resource hub</a>{" "}
-                for topic-wise videos and practice material. Need help choosing
-                between mock tests and lessons? Compare{" "}
-                <a href={"/" + delta.slug}>
-                  Delta Education referral code and course fees
-                </a>
-                .
-              </p>
-            )}
             {path === admission && (
               <p>
                 For a student perspective, read the{" "}
@@ -732,8 +721,8 @@ export const pages: Page[] = [
     path: jeeResourcePath,
     title: "Free JEE Main 2027 preparation resources",
     searchTitle: "Free JEE Main 2027 PDFs: 30-Day Roadmap, Planner & Error Book",
-    description: "Preview and download three free JEE Main 2027 PDFs: 30-day roadmap, printable revision planner and mock analysis error book. No sign-up.",
-    modified: "2026-12-28",
+    description: "Preview and download three free JEE Main 2027 PDFs: 30-day roadmap, printable revision planner and mock analysis error book. Practise chapter-wise JEE Main PYQs with Scaler.",
+    modified: "2026-12-31",
     body: <JEEResources />,
   },
   {

@@ -1,3 +1,4 @@
+import { initStudyPlan } from "./study-client";
 import { initInteractive } from "./enhance";
 import { initContentV2 } from "./content-v2-client";
 import { calculate } from "./math";
@@ -112,7 +113,7 @@ document.addEventListener("click", (e) => {
       resource_id: a.dataset.resourceId,
       resource_category: a.dataset.resourceCategory!,
       resource_kind: a.dataset.resourceKind!,
-      placement: "resource_hub",
+      placement: a.dataset.placement || "resource_hub",
       destination_host: a.hostname,
     });
     return;
@@ -314,3 +315,6 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-jee-downl
   link.addEventListener("click", () => track("resource_pdf_download", {resource_id: link.dataset.jeeDownload ?? ""}));
 }
 
+
+const studyPlan = document.querySelector<HTMLElement>(".study-plan");
+if (studyPlan) initStudyPlan(studyPlan);

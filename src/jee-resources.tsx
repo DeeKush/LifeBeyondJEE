@@ -10,6 +10,15 @@ const previewPath = (file:string, page:string) => "/resources/previews/" + file 
 export function JEEResourcePromo() {
   return <div className="download-promo"><div><h2>Free JEE Main 2027 resources</h2><p>Get the 30-day roadmap, printable planner and mock analysis error book. Preview all three before downloading.</p></div><a className="button" href={jeeResourcePath}>Explore free PDFs <ArrowRight /></a></div>;
 }
+const pyqUrl = "https://www.scaler.com/school-of-technology/resources/jee-pyq";
+export function JeePractice(){
+  return <div className="jee-practice" id="jee-pyqs">
+    <h3><a href={pyqUrl} data-resource-id="solv-jee" data-resource-category="jee" data-resource-kind="practice" data-placement="jee_prep">JEE Main previous year questions by Scaler <ArrowRight size={19}/></a></h3>
+    <p>Pick a chapter on Solv and try ten questions without notes. Log your mistakes in the error book, then build a timed test from the chapters you missed.</p>
+    <div>{[["Physics","physics"],["Chemistry","chemistry"],["Maths","maths"],["Build a mock","mocks/build"],["Full papers","mocks"]].map(([name,slug])=><a key={slug} href={pyqUrl+"/"+slug} data-resource-id={"solv-"+slug.replace("/","-")} data-resource-category="jee" data-resource-kind="practice" data-placement="jee_prep">{name} <ArrowRight size={15}/></a>)}</div>
+    <p className="fine">Free external practice from Scaler. Full mocks have 75 questions in 3 hours. Scaler asks for phone verification to view results and worked solutions. Check disputed answers against the NTA key.</p>
+  </div>
+}
 export function JEEResources() {
   return <>
     <section className="download-hero"><span className="resource-kicker">JEE MAIN 2027 · FREE PREPARATION</span><h1>Prepare smarter in the final month</h1><p className="lead">Three original LifeBeyondJEE PDFs to plan your revision, track your progress and learn from mock tests. Free downloads, no sign-up required.</p><a className="button" href="#downloads">Browse all 3 resources <ArrowRight /></a><p className="fine">Independent study material. No score or percentile is guaranteed.</p></section>
@@ -23,6 +32,6 @@ export function JEEResources() {
       <details className="pdf-preview"><summary>Preview pages 1–2</summary><div>{r.preview.map((page,i)=><a key={page} href={previewPath(r.file,page)} target="_blank" rel="noopener"><img src={previewPath(r.file,page)} alt={r.name+" sample page "+(i+1)} loading="lazy"/></a>)}</div></details>
       </div></article>)}
     </div></section>
-    <section className="note"><h2>How to use these resources together</h2><ol><li>Use the roadmap to pick a realistic sequence of topics.</li><li>Print the planner and record daily practice, rather than trying to finish everything at once.</li><li>Attempt timed papers and log your errors in the error book. Retry missed questions before taking another test.</li></ol><p>Check the <a href="/exams/jee-main-2027">JEE Main 2027 exam guide</a> and <a href="/tools/jee-main-marks-calculator">JEE marks calculator</a>. Preparing for Scaler too? Visit the <a href="/nset-preparation-resources">free NSET preparation hub</a>.</p></section>
+    <section><h2>Practise chapter by chapter</h2><JeePractice /></section><section className="note"><h2>How to use these resources together</h2><ol><li>Use the roadmap to pick a realistic sequence of topics.</li><li>Print the planner and record daily practice, rather than trying to finish everything at once.</li><li>Attempt timed papers and log your errors in the error book. Retry missed questions before taking another test.</li></ol><p>Check the <a href="/exams/jee-main-2027">JEE Main 2027 exam guide</a> and <a href="/tools/jee-main-marks-calculator">JEE marks calculator</a>. Preparing for Scaler too? Visit the <a href="/nset-preparation-resources">free NSET preparation hub</a>.</p></section>
   </>;
 }

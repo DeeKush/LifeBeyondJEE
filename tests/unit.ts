@@ -282,3 +282,21 @@ test("new resource downloads, current video references and indexable route", () 
   assert.ok(readFileSync("dist/sitemap.xml","utf8").includes("/jee-preparation-resources"));
   assert.ok(!readFileSync("dist/sitemap.xml","utf8").includes("/tools/college-predictor"));
 });
+
+test("NSET guide jump targets, study plans, sources and JEE practice", () => {
+  const html = readFileSync("dist" + pattern + ".html", "utf8");
+  for(const id of ["part-0","part-1","part-2","part-3","part-4","part-5","part-6","exam-format","latest-videos"]){
+    assert.equal(html.split('id="'+id+'"').length-1,1,id);
+  }
+  for(const count of [3,7,14]){
+    assert.ok(html.includes('aria-controls="days-'+count+'"'));
+    const tasks = Array.from(html.matchAll(new RegExp('data-task="'+count+'-([0-9]+)"',"g")), m=>m[1]);
+    assert.equal(new Set(tasks).size,count);
+  }
+  for (const page of ["/exams/jee-main-2027","/jee-preparation-resources"]){
+    const jee = readFileSync("dist"+page+".html","utf8");
+    for(const topic of ["physics","chemistry","maths","mocks/build","mocks"]) {
+      assert.ok(jee.includes('href="https://www.scaler.com/school-of-technology/resources/jee-pyq/'+topic+'"'));
+    }
+  }
+});

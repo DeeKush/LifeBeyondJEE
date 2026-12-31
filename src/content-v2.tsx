@@ -24,12 +24,14 @@ import {
   sst,
   delta,
   sstDegree,
+  sstFees,
+  sstStudentDirectory,
   sstCampus,
   sstScholarships,
 } from "./model";
 import { OfficialHelp, Share } from "./interactive";
 import { subjects } from "./exam-tools";
-import { jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
+import { JeePractice, jeeResources, jeeResourcePath, pdfPath } from "./jee-resources";
 import { nsetVideos, videoUrl } from "./nset-update";
 
 const hub = "/colleges/scaler-school-of-technology";
@@ -1120,6 +1122,13 @@ export function StudyPlanner() {
     </section>
   );
 }
+const furtherReading: Record<string, [string,string][]> = {
+  "/guides/sst-degree-options":[["Qualifications after SST","https://www.collegesimplified.in/blogs/scaler-school-of-technology-degree-what-qualification-do-students-receive-after-graduation-2026-g-1"],["BITS Pilani and SST comparison","https://www.collegesimplified.in/blogs/scaler-school-of-technology-vs-bits-pilani-2027-courses-fees-placements-parallel-degrees-fee-w"]],
+  "/guides/sst-fees-scholarships":[["Tuition, hostel and parallel degree costs","https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-fees-structure-tuition-hostel-parallel-degrees-and-scholarships"]],
+  "/guides/sst-parent-guide":[["Parent and student decision guide","https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-parent-student-decision-guide-questions-to-ask-before-enrolling"]],
+  "/guides/sst-hostel-life":[["Bengaluru hostel and mess guide","https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-campus-life-hostel-mess-guide-bengaluru"]],
+  "/guides/sst-internships-and-placements":[["Internships and pre-placement offers","https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-placements-packages-stipends-ppos-and-career-outcomes"]]
+};
 function editorial(
   path: string,
   title: string,
@@ -1127,11 +1136,12 @@ function editorial(
   sections: [string, ReactNode][],
   sources: { label: string; url: string }[],
 ): Page {
+  const extra = furtherReading[path];
   return {
     path,
     title,
     description,
-    modified: "2026-12-20",
+    modified: extra || path === "/exams/jee-main-2027" ? "2026-12-31" : "2026-12-20",
     article: true,
     articleSources: sources,
     body: (
@@ -1139,7 +1149,7 @@ function editorial(
         <h1>{title}</h1>
         <p className="lead">{description}</p>
         <p className="fine">
-          Reviewed 20 December 2026 · Independent editorial guide
+          Reviewed {extra || path === "/exams/jee-main-2027" ? "31" : "20"} December 2026 · Independent editorial guide
         </p>
         <div className="v2-editorial">
           <aside className="note">
@@ -1166,6 +1176,7 @@ function editorial(
               ))}
             </ul>
             <p>
+              {extra && <><strong>Further reading from College Simplified</strong><br/>{extra.map(([name,url])=><a href={url} key={url}>{name}<br/></a>)}</>}
               <a href="/contact">Suggest a correction</a> ·{" "}
               <a href={hub}>Explore the SST guide</a>
             </p>
@@ -1640,6 +1651,10 @@ export const v2Pages: Page[] = [
         </p>,
       ],
       [
+        "Chapter-wise PYQs and mock tests",
+        <JeePractice />,
+      ],
+      [
         "Percentile and rank",
         <p>
           Percentiles are shift-relative scores. We have no verified historical
@@ -1702,6 +1717,14 @@ export const v2Pages: Page[] = [
         </table>,
       ],
       [
+        "SST or an on-campus engineering degree?",
+        <>
+          <p>SST awards a programme certificate. For the CS &amp; AI pathway, an independent degree requires separate admission, payment and academic progress. Check <a href={sstDegree}>Scaler’s qualification guidance</a> against the university’s own offer.</p>
+          <p>The <a href="/guides/bits-pilani-degree-at-sst">online BITS Pilani BSc in Computer Science</a> is distinct from a residential BITS B.E. If you want an on-campus engineering branch, check the <a href="https://admissions.bits-pilani.ac.in/">BITS admissions portal</a> for that route. Confirm which career services each enrolment gives you.</p>
+          <p>For an IIT or a conventional engineering college, compare the exact branch and campus. Ask to see a semester of core subjects, lab work and electives. At SST, include time for online coursework, university exams and project reviews in the same week. Compare the <a href="/guides/sst-fees-scholarships">combined cost</a> over the same number of years.</p>
+        </>,
+      ],
+      [
         "Higher education and employment",
         <p>
           Ask the destination university, examination authority or employer
@@ -1731,19 +1754,20 @@ export const v2Pages: Page[] = [
     "Budget for tuition, admission, indicative hostel and mess charges, separate study costs and refundable deposits before committing to SST.",
     [
       [
-        "Published cost components",
-        <p>
-          Scaler lists a ₹50,000 admission fee and a ₹25,000 refundable security
-          deposit. Its current schedule separates the CS &amp; AI and AI &amp;
-          Business tuition tables. Indicative triple-room accommodation and mess
-          costs are separate. Check your offer for the exact room type and
-          schedule.
-        </p>,
+        "What does SST cost for 2027?",
+        <>
+          <p>Scaler’s <a href={sstFees}>four-year schedule</a> totals <strong>₹23.88 lakh for CS &amp; AI</strong> and <strong>₹24.88 lakh for AI &amp; Business</strong>. Both examples use a triple room and meals for three years. A separately awarded university degree costs extra.</p>
+          <div className="guide-figures">{[
+            ["Admission","₹50,000","₹50,000"],["Year 1 tuition","₹4.5 lakh","₹5 lakh"],["Year 2 tuition","₹5.25 lakh","₹5.5 lakh"],["Year 3 tuition","₹5.25 lakh","₹5.5 lakh"],["Year 4 tuition","₹2.5 lakh","₹2.5 lakh"],["Room and food for 3 years","₹5.88 lakh","₹5.88 lakh"],["Illustrative total","₹23.88 lakh","₹24.88 lakh"]
+          ].map(([label,cs,ai])=><div key={label}><strong>{label}</strong><span>CS &amp; AI <b>{cs}</b></span><span>AI &amp; Business <b>{ai}</b></span></div>)}</div>
+          <p>For CS &amp; AI, Scaler’s indicative parallel degree estimates bring the example to ₹27.74 lakh with IIT Madras (add ₹3.86 lakh) or ₹28.48 lakh with BITS Pilani (add ₹4.60 lakh). Confirm the university’s fee schedule before relying on these estimates.</p>
+          <p>Allow for a ₹25,000 refundable deposit, travel, a laptop, loan interest and fourth-year housing if needed. A larger room or revised mess charges change the total. See the <a href="/guides/sst-hostel-life">room and meal breakdown</a>.</p>
+        </>,
       ],
       [
         "Scholarships",
         <p>
-          Ask which tuition components the award covers, its continuation
+          Scaler describes merit and merit-cum-need awards. Prepare family income records if applying for need-based aid. Budget at full price until you have a written award. Ask which tuition components the award covers, its continuation
           conditions, and whether other costs remain payable. An application
           referral discount does not reduce tuition. Review the{" "}
           <a href={sstScholarships}>official scholarship information</a>.
@@ -1793,6 +1817,14 @@ export const v2Pages: Page[] = [
         </p>,
       ],
       [
+        "A family meeting before you pay",
+        <>
+          <details><summary>Ask the student to explain a typical week</summary><p>Put campus classes, independent university work, commute, meals and rest in one timetable. Which deadline moves if two assessments clash?</p></details>
+          <details><summary>Ask admissions for the withdrawal calculation</summary><p>Write down a date you might receive another college offer. Request the rupee amount refundable on that date for tuition, housing and the separate degree, plus the repayment timeline.</p></details>
+          <details><summary>Ask two current students the same questions</summary><p>Use <a href={sstStudentDirectory}>Scaler’s student directory</a> to find students from different years. Ask what cost surprised them and how they got help when a course became difficult.</p></details>
+        </>,
+      ],
+      [
         "Questions for the admissions team",
         <>
           <p>
@@ -1810,6 +1842,14 @@ export const v2Pages: Page[] = [
     "SST hostel, food and campus life",
     "SST describes a residential programme in Bengaluru. Accommodation fees and specific arrangements should be checked against your current offer.",
     [
+      [
+        "What does a year in residence cost?",
+        <>
+          <p>The <a href={sstFees}>2027 schedule</a> lists ₹1.36 lakh for a triple, ₹1.69 lakh for a double and ₹1.95 lakh for a large double per year. With the optional ₹60,000 annual mess plan, that works out to <strong>₹1.96 lakh, ₹2.29 lakh or ₹2.55 lakh</strong> respectively. Fees can change each year.</p>
+          <p>Ask to see the room you would actually occupy. Test the Wi-Fi where you would study, trace the commute and check laundry hours, late entry and medical assistance. Optional bus service costs ₹15,000 per semester. Fourth-year housing is optional and billed separately.</p>
+          <p>On a <a href={sstCampus}>campus visit</a>, ask a coding or sports club member how often they meet during assessment weeks. Try a normal mess meal and check whether your dietary needs are covered on weekends.</p>
+        </>,
+      ],
       [
         "Room and residence",
         <p>
@@ -1854,6 +1894,14 @@ export const v2Pages: Page[] = [
           is not secured. Obtain the current cohort curriculum and eligibility
           in writing.
         </p>,
+      ],
+      [
+        "How to read the first batch figures",
+        <>
+          <p><a href="https://www.scaler.com/school-of-technology/career-outcomes/">Scaler’s career outcomes page</a> reports that 96.3% of eligible first-batch students received at least one internship offer. That denominator excludes anyone deemed ineligible. Ask how many students were eligible, started work and completed a paid internship.</p>
+          <p>Scaler reports 76% of the full founding batch placed and ₹20.4 lakh average annual CTC among offer recipients. The ₹33 lakh average covers the top quarter. These are provider-reported figures checked on 31 December 2026. A pre-placement offer (PPO) may arrive before the placement season ends.</p>
+          <p>For a realistic budget, ask for the median fixed pay, variable pay, joining conditions and how many interns converted to full-time jobs. A stipend covers the internship period. Annual CTC may include stock or bonuses. Use your own take-home estimate in the <a href="/tools/college-roi-calculator">ROI calculator</a>.</p>
+        </>,
       ],
       [
         "Placement evidence",

@@ -1,3 +1,4 @@
+import { StudyPlan } from "./nset-study";
 import {
   admission,
   pattern,
@@ -5,7 +6,6 @@ import {
   review,
   faq,
   sst,
-  delta,
   pdf,
   sstProgramme,
   sstFees,
@@ -92,11 +92,11 @@ export const articles: {
   },
   {
     path: pattern,
-    modified: "2026-12-28",
+    modified: "2026-12-31",
     title: "NSET 2027 syllabus, exam pattern & preparation guide",
     category: "Preparation",
     description:
-      "NSET 2027: 25 questions, 90 minutes, 100 marks, exact marking rules and maths and logical reasoning syllabus. Includes practice, videos and official PDF.",
+      "NSET 2027: 25 questions, 90 minutes, 100 marks, maths and reasoning syllabus, marking scheme, 3, 7 and 14-day plans, solved questions and official PDF.",
     sources: [
       { label: "Official 2027 admissions video", url: videoUrl(nsetVideos[0].id) },
       { label: "Shrimay Somani: 2027 pattern and free resources", url: videoUrl(nsetVideos[1].id) },
@@ -111,11 +111,13 @@ export const articles: {
         "Question format",
         <>
           <NSETExamFormat />
+          <p><strong>How much time per question?</strong> You have 3 minutes 36 seconds on average. In a mock, try 55 minutes for a first pass, 25 minutes for flagged problems and 10 minutes to check your answers. Adjust after reviewing your errors.</p>
+          <p><strong>Example.</strong> If A and C are correct, selecting only A costs one mark. A wrong typed response scores zero. Follow your test screen if instructions differ.</p>
           <NSETVideoCards only={nsetVideos[1].id} />
         </>,
       ],
       [
-        "Mathematics",
+        "Mathematics syllabus",
         <>
           <p>Mathematics contributes 56 marks. Group the topics from the official guide (pages 4–5) by the type of problem you need to solve. These groups are our study organisation; Scaler has not published individual topic weights in the PDF.</p>
           <ul className="syllabus-topics">
@@ -124,11 +126,12 @@ export const articles: {
             <li><strong>Number skills.</strong> Number theory, modular arithmetic and remainders; ratios, proportions, averages, mixtures and alligation.</li>
             <li><strong>Counting and uncertainty.</strong> Permutations, combinations, sets, probability and statistics.</li>
           </ul>
+          <details><summary>Try a remainder problem</summary><p>What is the remainder when 7²³ is divided by 5? Reduce 7 to 2. Powers of 2 cycle through 2, 4, 3, 1 modulo 5. Since 23 leaves 3 on division by 4, the answer is 3.</p></details>
           <p>Start each topic by writing the relevant formula and solving a simple example. Then practise mixed items without knowing which formula applies. Review mistakes involving signs, units, constraints and rounding.</p>
         </>,
       ],
       [
-        "Logical reasoning",
+        "Logical reasoning syllabus",
         <>
           <p>Logical Reasoning contributes 44 marks. The guide includes both deduction and applied numerical reasoning.</p>
           <ul className="syllabus-topics">
@@ -137,11 +140,12 @@ export const articles: {
             <li><strong>Statements and data.</strong> Assumptions, conclusions, possible actions, truth-teller puzzles and binary conditions, syllogisms, sufficiency, Venn diagrams, caselets and sets, tables, pie, bar and line charts.</li>
             <li><strong>Applied arithmetic.</strong> Simple and compound interest, percentages, profit and loss, speed, distance and time, and work-rate problems.</li>
           </ul>
+          <details><summary>Try an arrangement problem</summary><p>Ria sits immediately to the left of Aman. Dev sits somewhere to the right of Aman. With only these three seats, Ria must be first, Aman second and Dev third. Adding a fourth person opens more than one valid arrangement.</p></details>
           <p>Sketch a grid for arrangements, show changes in direction with arrows, and translate conditions into short rules. For charts, check units and the denominator before calculating percentages.</p>
         </>,
       ],
       [
-        "Six original practice questions with solutions",
+        "Six practice questions with solutions",
         <>
           <p>These examples were written for LifeBeyondJEE to illustrate syllabus topics. They are independent practice questions and are not actual NSET papers or recalled exam items.</p>
           <p>
@@ -185,25 +189,14 @@ export const articles: {
         </>,
       ],
       [
-        "A week of preparation",
-        <>
-          <p>Use this adaptable seven-day plan if you have a week left. It is our suggested study routine, based on the guide's advice to build accuracy, practise both sections and work under time limits.</p>
-          <ol>
-            <li><strong>Day 1. Diagnose.</strong> Try mixed maths and reasoning problems, then log mistakes as concept, calculation, reading or timing errors.</li>
-            <li><strong>Day 2. Algebra and numbers.</strong> Review equations, progressions, graphs and remainders. Redo missed problems.</li>
-            <li><strong>Day 3. Geometry and counting.</strong> Practise areas, coordinates, probability and counting; finish with mixed arithmetic.</li>
-            <li><strong>Day 4. Deduction.</strong> Work through arrangements, relations, directions and statement-based questions.</li>
-            <li><strong>Day 5. Data and patterns.</strong> Read tables and graphs; practise codes and rate problems.</li>
-            <li><strong>Day 6. Timed mock.</strong> Simulate a 90-minute session. An example split is 45 minutes maths, 35 reasoning, and 10 review if the interface permits. Adjust from your results.</li>
-            <li><strong>Day 7. Review and readiness.</strong> Retry missed items without looking at solutions. Confirm your device, connection, test slot and instructions.</li>
-          </ol>
-          <p>Scaler's FAQ says registered applicants receive preparation material and a sample paper in the applicant workflow. Use that first. Compare <a href={"/" + delta.slug}>Delta Education referral code and course fees</a> if you want extra practice support.</p>
-        </>,
+        "Your NSET study plan", <StudyPlan />,
       ],
       [
         "Where can I get the official NSET PDF and sample paper?",
         <>
           <p>The <a href={pdf}>official NSET Guide 2027 (PDF)</a> is linked from Scaler's <a href={sst.officialInfoUrl}>admissions page</a>. It explains the syllabus, marks and format. The FAQ directs applicants to the preparation toolkit after application; check your dashboard for the sample test and current rules.</p>
+          <details><summary>Does JEE preparation cover NSET?</summary><p>JEE maths helps with algebra, graphs and probability. Try a timed reasoning set separately, especially arrangements, data sufficiency and charts. The official guide gives section totals without promising a chapter-wise weightage.</p></details>
+          <details><summary>How do I prepare for the interview?</summary><p>Practise explaining a solution aloud. Name your assumptions, explain each step and check a boundary case. Prepare an example of a project or problem you enjoyed. Check your invitation for AI and human interview instructions.</p></details>
           <p>Next steps: check <a href={admission}>NSET registration, eligibility and dates</a>, use the <a href={registration}>registration checklist</a>, or read our <a href={faq}>NSET FAQs</a>. If you want personal guidance, see <a href="/mentorship">NSET mentoring sessions</a>.</p>
         </>,
       ],
@@ -282,6 +275,7 @@ export const articles: {
   },
   {
     path: review,
+    modified: "2026-12-31",
     title: "Scaler School of Technology student review",
     category: "Student life",
     description:
@@ -312,6 +306,14 @@ export const articles: {
           triples at the time. Confirm the building, transport and meal
           arrangements for your batch before budgeting.
         </p>,
+      ],
+      [
+        "Is SST worth it for CS and AI?",
+        <>
+          <p>If you enjoy building software, ask to see a first-year project, the code review it received and the revised version. If you are still choosing between CS, electronics and other branches, compare first-year labs and branch-change rules at each college. Ask how easily you could change direction after a year.</p>
+          <p>For an IIT, NIT or BITS offer, compare the actual branch, university qualification and cost after aid. With SST, budget time for a separate degree alongside project deadlines. Take a sample week from both timetables and mark any exam clashes. See the <a href="/guides/sst-degree-options">degree comparison</a> and <a href="/guides/sst-internships-and-placements">internship evidence</a>.</p>
+          <details><summary>Further reading from College Simplified</summary><p><a href="https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-honest-review-is-it-worth-it-for-cs-and-ai-students">CS and AI programme review</a> · <a href="https://www.collegesimplified.in/blogs/scaler-school-of-technology-2027-vs-traditional-engineering-and-iits-curriculum-fees-and-roi">SST and traditional engineering comparison</a>. These articles offer another perspective. Check admission and fee claims directly with each institution.</p></details>
+        </>,
       ],
       [
         "Questions for a campus visit",
