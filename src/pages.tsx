@@ -176,7 +176,7 @@ function OfferPage({ o }: { o: Offer }) {
     <div className={"split " + o.accent}>
       <article>
         <h1>
-          {o.title} referral code{o === sst ? " 2027" : ""}
+          {o === sst ? "NSET referral code 2027 (Scaler)" : `${o.title} referral code`}
         </h1>
         <div className="note">
           <strong>{o.provider}</strong>
@@ -188,12 +188,11 @@ function OfferPage({ o }: { o: Offer }) {
                   <strong>{money(o.discount!)} off</strong> eligible Elevate, Achiever
                   and Elite courses. Confirm the discount in your order summary before paying.
                 </p>
-              ) : <p>Use {o.title} referral code <strong>{o.code}</strong> when the provider accepts referrals for your application. Scaler's official learner referral policy offers eligible applicants ₹500 off the ₹1,000 NSET application fee (50%).</p>}
+              ) : <p>LifeBeyondJEE’s Scaler NSET referral code for 2027 is <strong>{o.code}</strong>. Scaler’s <a href={sst.officialFaqUrl}>official application fee policy</a> offers eligible learner referrals 50% off the ₹1,000 fee (₹500 savings). Enter the code if the referral field is available and confirm the payable amount before paying. This is an individual learner referral, not an official universal coupon.</p>}
               {o === sst && <div className="discount-paper"><s>{money(o.standardFee!)}</s><span>{o.discount}% eligible referral reduction</span><strong>{money(o.illustrativePayable!)}</strong><small>Example payable amount. Confirm at checkout.</small></div>}
               <CopyCode o={o} />
               {!prep && <>
-                <p><strong>{benefit(o)}</strong> for eligible Scaler learner referrals.</p>
-                <p>Use the code only if Scaler offers a learner referral field.</p>
+                <p className="fine">Code supplied by the referrer. The fee policy is confirmed; acceptance of this individual code at checkout has not been independently verified.</p>
               </>}
               {status === "active" && (
                 <ol>
@@ -215,7 +214,7 @@ function OfferPage({ o }: { o: Offer }) {
                   : "This offer is " + status + "."}
             </p>
           )}
-          <small>{prep && published ? <>Last verified <time dateTime={deltaVerified}>22 December 2026</time></> : <>Updated {date}</>}</small>
+          <small>{prep && published ? <>Last verified <time dateTime={deltaVerified}>22 December 2026</time></> : o === sst && published ? <>Fee policy checked <time dateTime="2027-01-02">2 January 2027</time></> : <>Updated {date}</>}</small>
         </div>
         <a
           className="button"
@@ -235,7 +234,7 @@ function OfferPage({ o }: { o: Offer }) {
           <ArrowUpRight />
         </a>
         <p className="fine">
-          We may earn a referral commission. The provider decides eligibility
+          {o === sst && <>Prepared by <a href="/about">Deepak Kushwaha</a>, SST student and Scaler Community Intern. LifeBeyondJEE is a separately run personal project, not an official Scaler admissions site.{" "}</>}We may earn a referral commission. The provider decides eligibility
           and final price.{" "}
           <a href="/referral-disclosure">Referral disclosure</a>
         </p>
@@ -322,7 +321,7 @@ function OfferPage({ o }: { o: Offer }) {
               for eligible Scaler learner referrals. That would leave{" "}
               {money(o.illustrativePayable!)} to pay. This example does not
               confirm that a particular code will work.
-              The public fee and learner referral policy were rechecked on 20 December 2026.
+              The public fee and learner referral policy were rechecked on 2 January 2027.
             </p>
             <h3>Speak with current SST students</h3>
             <p>Ask about student life and the admissions journey through the <a href={sstStudentDirectory}>official SST student directory</a>. Use the official admissions team for questions about your application or final fee.</p>
@@ -336,7 +335,7 @@ function OfferPage({ o }: { o: Offer }) {
           <>
             {!business && (
               <>
-                <h2>How do I use {o.code}?</h2>
+                <h2>How to apply the NSET referral code</h2>
                 <ol>
                   <li>Copy the code above. Open Scaler admissions and select your SST intake.</li>
                   <li>The admissions link is a general link. If Scaler shows a learner referral field, paste the code before you pay.</li>
@@ -353,6 +352,10 @@ function OfferPage({ o }: { o: Offer }) {
               <details>
                 <summary>Where do I enter the Scaler NSET referral code?</summary>
                 <p>Open the official Scaler admissions portal and follow the application steps. If a learner referral input is shown, enter DEEP6F37 and review the application fee before paying. If the field is missing, ask SST admissions for help.</p>
+              </details>
+              <details>
+                <summary>Does the NSET referral code work for the January 2027 intake?</summary>
+                <p>The official January intake lists ₹1,000 as the standard application fee. Scaler describes a 50% reduction for eligible learner referrals. Individual code acceptance depends on the application portal; confirm the ₹500 payable total before proceeding if a discount is offered.</p>
               </details>
               <details>
                 <summary>Do I need a referral code to apply for NSET?</summary>
@@ -535,7 +538,7 @@ export const pages: Page[] = [
     searchTitle: "LifeBeyondJEE | Colleges, Exams & Student Tools",
     description:
       "Explore engineering colleges, JEE Main 2027 and NSET preparation, free student tools, admission guides and independent student experiences.",
-    modified: "2026-12-28",
+    modified: "2027-01-02",
     body: <ContentHome />,
   },
   ...offers.map((o) => ({
@@ -544,18 +547,18 @@ export const pages: Page[] = [
     searchTitle:
       showsCode(state(o)) && (o === sst || o === delta)
         ? o === sst
-          ? `Scaler NSET Referral Code 2027 | ${o.discount}% Off | ${o.code}`
+          ? `NSET Referral Code 2027: ${o.code} | Scaler 50% Off`
           : `Delta Education Referral Code | ${money(o.discount!)} Off | ${o.code}`
         : undefined,
     description: showsCode(state(o))
       ? o === sst
-        ? `Copy Scaler NSET referral code ${o.code} for ${o.discount}% off eligible 2027 application fees. See where to enter it and confirm your total before paying.`
+        ? `NSET referral code ${o.code} for Scaler 2027. Eligible learner referrals save ₹500 on the ₹1,000 application fee. How to apply and check the discount.`
         : `Use Delta Education referral code ${o.code} for ₹500 off eligible Elevate, Achiever or Elite courses. Compare NSET prep course prices and features.`
       : "Check " +
         o.summary +
         " referral status and official programme information.",
     offer: o,
-    ...(o !== ssb ? {modified:o === sst ? "2026-12-22" : deltaVerified} : {}),
+    ...(o !== ssb ? {modified:o === sst ? "2027-01-02" : deltaVerified} : {}),
     hidden: o === ssb,
     body: (
       <>
@@ -644,7 +647,7 @@ export const pages: Page[] = [
               <p>
                 Browse the{" "}
                 <a href={resourceHubPath}>free NSET preparation resource hub</a>{" "}
-                for topic-wise videos and practice material. Need help choosing
+                for topic-wise videos and practice material. Applying for the exam? Check the <a href={"/" + sst.slug}>NSET referral code and application fee discount</a> before paying. Need help choosing
                 between mock tests and lessons? Compare{" "}
                 <a href={"/" + delta.slug}>
                   Delta Education referral code and course fees
@@ -820,8 +823,7 @@ export const pages: Page[] = [
       <p>The <a href={sstStudentDirectory}>official SST student directory</a> helps prospective students find current students and learn about life at Scaler School of Technology.</p>
       <h2>How we stay independent</h2>
       <p>
-        We don’t represent Scaler or Delta. A qualifying referral may earn us a
-        commission. Our <a href="/editorial-policy">editorial policy</a>{" "}
+        Founder Deepak Kushwaha is an SST student and, since December 2026, a Scaler Community Intern. LifeBeyondJEE is his separately run personal project; it is not an official Scaler or Delta admissions channel. A qualifying referral may earn us a commission. Our <a href="/editorial-policy">editorial policy</a>{" "}
         explains how we check information.
       </p>
     </>,
@@ -899,6 +901,8 @@ export const pages: Page[] = [
       <p>
         Based on Delta referral programme terms supplied by our founder on 20 December 2026, eligible course purchases provide ₹500 off for the student. LifeBeyondJEE may earn a commission on qualifying purchases. Rates and eligibility can change.
       </p>
+      <h2>Founder affiliation</h2>
+      <p>Deepak Kushwaha is an SST student and Scaler Community Intern. This personal site may earn referral commissions; its information is not official admissions advice. Verify offers, eligibility and payment directly with Scaler or the relevant provider.</p>
       <h2>Check the amount you will pay</h2>
       <p>The student's savings and the referrer's commission are separate amounts. For Scaler NSET, a learner referral reduction applies to the eligible application fee. Tuition scholarships have separate rules. For Delta Education, check the price and the course features before purchasing. Our <a href="/tools/fee-savings-calculator">fee savings calculator</a> can help you compare the displayed amounts.</p>
       <h2>How we select resources</h2>
@@ -910,7 +914,7 @@ export const pages: Page[] = [
         and using our tools is free.
       </p>
     </>,
-    "2026-12-20",
+    "2027-01-02",
   ),
   simple(
     "/editorial-policy",

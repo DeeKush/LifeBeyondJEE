@@ -27,7 +27,7 @@ export const articles: {
 }[] = [
   {
     path: admission,
-    modified: "2026-12-28",
+    modified: "2027-01-02",
     title: "Scaler NSET 2027 registration, eligibility and dates",
     category: "Admissions",
     description:
@@ -77,7 +77,7 @@ export const articles: {
               <tr><th scope="row">Final offer</th><td>16 Jan</td></tr>
             </tbody>
           </table>
-          <p>Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. Use the <a href={registration}>registration checklist and application troubleshooting guide</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
+          <p>Dates may change. Confirm the official intake and your individual invitation. The current application fee is ₹1,000 before any applicable learner referral reduction. See the <a href={"/" + sst.slug}>Scaler NSET referral code, eligible ₹500 savings and checkout steps</a>. Use the <a href={registration}>registration checklist and application troubleshooting guide</a> and <a href={pattern}>2027 preparation guide</a> to plan your next steps.</p>
         </>,
       ],
       [
@@ -92,7 +92,7 @@ export const articles: {
   },
   {
     path: pattern,
-    modified: "2026-12-28",
+    modified: "2027-01-02",
     title: "NSET 2027 syllabus, exam pattern & preparation guide",
     category: "Preparation",
     description:
@@ -247,7 +247,7 @@ export const articles: {
         "At checkout",
         <p>
           Check the applicant name, intake and amount on one screen. If you use a{" "}
-          <a href={"/" + sst.slug}>Scaler NSET referral code</a>, confirm the
+          <a href={"/" + sst.slug}>NSET referral code and eligible application fee discount</a>, confirm the
           deduction before you pay. If a
           payment stalls, check your bank and dashboard before retrying. Save a
           private receipt. Never share an OTP with someone offering a discount.

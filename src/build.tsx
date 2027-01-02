@@ -129,6 +129,9 @@ function Layout({ page: p }: { page: Page }) {
         description: p.description,
         isPartOf: site,
         inLanguage: "en-IN",
+        ...(p.offer === sst
+          ? { dateModified: modified(p), citation: [sst.officialInfoUrl, sst.officialFaqUrl] }
+          : {}),
         ...(p.offer === delta
           ? {
               dateModified: modified(p),

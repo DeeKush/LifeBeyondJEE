@@ -1,6 +1,6 @@
 # LifeBeyondJEE
 
-> Independent, student-led Indian education resource for engineering admission planning, NSET preparation, and college decision tools. LifeBeyondJEE is not the official admissions or preparation provider.
+> Separately run, student-led Indian education resource for engineering admission planning, NSET preparation, and college decision tools. LifeBeyondJEE is not the official admissions or preparation provider. Its founder is an SST student and Scaler Community Intern; qualifying referrals may earn a commission.
 
 ## Free JEE Main 2027 preparation
 
@@ -16,7 +16,7 @@
 ## Application and preparation discounts
 
 - [Delta Education referral code](https://lifebeyondjee.in/delta-education-referral-code): LifeBeyondJEE's individual code, eligible course savings, checkout instructions, course examples and referral disclosure. Confirm actual eligibility and price with Delta before paying.
-- [Scaler NSET referral code](https://lifebeyondjee.in/scaler-nset-referral-code): eligible application fee discount and separate application instructions.
+- [Scaler NSET referral code](https://lifebeyondjee.in/scaler-nset-referral-code): individual learner referral code, official application fee policy, eligibility, application instructions and transparent affiliation disclosure. Confirm code acceptance and the final fee at checkout.
 - [Referral disclosure](https://lifebeyondjee.in/referral-disclosure): qualifying referrals may earn a commission; optional mentoring and free resources are independent of purchasing.
 
 ## Editorial sources and corrections

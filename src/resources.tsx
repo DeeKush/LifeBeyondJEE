@@ -496,7 +496,7 @@ export function ResourceHub({ copyDelta }: { copyDelta: ReactNode }) {
           includes a birth date on or after 1 July 2007 and at least 60% in
           Class XII Mathematics. Check{" "}
           <a href={sst.officialInfoUrl}>official admissions requirements</a>{" "}
-          before applying.
+          before applying. If you have decided to register, see the <a href={"/" + sst.slug}>NSET referral code and eligible application fee discount</a>.
         </p>
         <div className="actions">
           <a

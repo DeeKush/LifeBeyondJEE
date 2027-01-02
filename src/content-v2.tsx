@@ -322,6 +322,7 @@ export function ContentHome() {
       "30-day roadmap, printable planner and error book",
     ],
     ["All resources", "/guides", "Admission and student guides"],
+    ["NSET referral code", "/" + sst.slug, "Scaler application fee and eligible learner discount"],
     [
       "Application discounts",
       "/application-discounts",
@@ -528,6 +529,7 @@ export function ContentHome() {
               Exam pattern &amp; syllabus <ArrowRight />
             </a>
           </div>
+          <p className="fine">Applying for NSET? Check the <a href={"/" + sst.slug}>NSET referral code and application fee discount</a> before you pay.</p>
         </div>
         <div className="home-videos" aria-label="Related NSET videos">
           {nsetVideos.map((v) => (
@@ -741,8 +743,7 @@ export function ContentHome() {
             Real guidance, from a <span>student perspective.</span>
           </h2>
           <p>
-            LifeBeyondJEE is independently run by Deepak Kushwaha, a student who
-            has been through the JEE journey.
+            LifeBeyondJEE is a personal project run by Deepak Kushwaha, an SST student and Scaler Community Intern who has been through the JEE journey.
           </p>
           <div className="home-actions">
             <a
